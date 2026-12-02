@@ -22,6 +22,7 @@ class MahasiswaViewModel : ViewModel() {
 
     private var activeServicesCache: List<Service> = emptyList()
     private var currentSearchQuery: String = ""
+    private var currentServiceFilter: Int = FILTER_ALL
 
     private val _studentProfile = MutableLiveData<User?>()
     val studentProfile: LiveData<User?> = _studentProfile
@@ -156,12 +157,32 @@ class MahasiswaViewModel : ViewModel() {
 
     fun getCurrentSearchQuery(): String = currentSearchQuery
 
+    fun setServiceFilter(filter: Int) {
+        currentServiceFilter = filter
+        applySearchFilter()
+    }
+
+    fun getCurrentServiceFilter(): Int = currentServiceFilter
+
     private fun applySearchFilter() {
+        val today = getTodayDateString()
+        val byQuota = when (currentServiceFilter) {
+            FILTER_AVAILABLE -> activeServicesCache.filter { service ->
+                val usedToday = if (service.tanggalTerakhir == today) service.antreanTerakhir else 0
+                (service.kuotaHarian - usedToday) > 0
+            }
+            FILTER_FULL -> activeServicesCache.filter { service ->
+                val usedToday = if (service.tanggalTerakhir == today) service.antreanTerakhir else 0
+                (service.kuotaHarian - usedToday) <= 0
+            }
+            else -> activeServicesCache
+        }
+
         val q = currentSearchQuery.trim().lowercase()
         _filteredActiveServices.value = if (q.isEmpty()) {
-            activeServicesCache
+            byQuota
         } else {
-            activeServicesCache.filter {
+            byQuota.filter {
                 it.namaLayanan.lowercase().contains(q) || it.kodePrefix.lowercase().contains(q)
             }
         }
@@ -215,5 +236,11 @@ class MahasiswaViewModel : ViewModel() {
         servicesListener?.remove()
         studentQueuesListener?.remove()
         serviceQueuesListener?.remove()
+    }
+
+    companion object {
+        const val FILTER_ALL = 0
+        const val FILTER_AVAILABLE = 1
+        const val FILTER_FULL = 2
     }
 }

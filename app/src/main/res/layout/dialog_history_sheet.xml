@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@color/surface_white"
@@ -43,6 +44,38 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/chipGroupHistoryFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        app:checkedChip="@id/chipHistoryAll"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHistoryAll"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/filter_all" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHistoryDone"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/status_done" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipHistoryCancelled"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/status_cancelled" />
+    </com.google.android.material.chip.ChipGroup>
+
     <LinearLayout
         android:id="@+id/layoutEmptyHistorySheet"
         android:layout_width="match_parent"
@@ -58,6 +91,7 @@
             android:src="@drawable/ic_empty_box" />
 
         <TextView
+            android:id="@+id/tvEmptyHistorySheetMsg"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -70,5 +104,5 @@
         android:id="@+id/rvHistorySheet"
         android:layout_width="match_parent"
         android:layout_height="340dp"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="10dp" />
 </LinearLayout>

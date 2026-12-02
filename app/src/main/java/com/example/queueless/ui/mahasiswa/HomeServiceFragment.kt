@@ -57,6 +57,7 @@ class HomeServiceFragment : Fragment() {
         binding.rvMhsServices.adapter = serviceAdapter
 
         setupSearchView()
+        setupFilterChips()
         observeViewModel()
     }
 
@@ -77,6 +78,24 @@ class HomeServiceFragment : Fragment() {
                 return true
             }
         })
+    }
+
+    private fun setupFilterChips() {
+        val initialChipId = when (viewModel.getCurrentServiceFilter()) {
+            MahasiswaViewModel.FILTER_AVAILABLE -> R.id.chipFilterAvailable
+            MahasiswaViewModel.FILTER_FULL -> R.id.chipFilterFull
+            else -> R.id.chipFilterAll
+        }
+        binding.chipGroupServiceFilter.check(initialChipId)
+
+        binding.chipGroupServiceFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selectedFilter = when (checkedIds.firstOrNull()) {
+                R.id.chipFilterAvailable -> MahasiswaViewModel.FILTER_AVAILABLE
+                R.id.chipFilterFull -> MahasiswaViewModel.FILTER_FULL
+                else -> MahasiswaViewModel.FILTER_ALL
+            }
+            viewModel.setServiceFilter(selectedFilter)
+        }
     }
 
     private fun observeViewModel() {
@@ -101,10 +120,13 @@ class HomeServiceFragment : Fragment() {
             val isEmpty = list.isEmpty()
             binding.layoutEmptyMhsService.visibility = if (isEmpty) View.VISIBLE else View.GONE
             binding.rvMhsServices.visibility = if (isEmpty) View.GONE else View.VISIBLE
-            binding.tvEmptyMhsServiceMsg.text = if (viewModel.getCurrentSearchQuery().isNotEmpty()) {
-                getString(R.string.empty_search_service)
-            } else {
-                getString(R.string.empty_service)
+            binding.tvEmptyMhsServiceMsg.text = when {
+                viewModel.getCurrentSearchQuery().isNotEmpty() ->
+                    getString(R.string.empty_search_service)
+                viewModel.getCurrentServiceFilter() != MahasiswaViewModel.FILTER_ALL ->
+                    getString(R.string.empty_filter_service)
+                else ->
+                    getString(R.string.empty_service)
             }
         }
     }

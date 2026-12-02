@@ -245,4 +245,11 @@
     <string name="stat_waiting_today">Menunggu</string>
     <string name="stat_done_today">Selesai</string>
     <string name="btn_recall_queue">Panggil Ulang Suara</string>
+
+    <!-- Filter Chip Layanan & Riwayat -->
+    <string name="filter_all">Semua</string>
+    <string name="filter_available">Tersedia</string>
+    <string name="filter_quota_full">Kuota Penuh</string>
+    <string name="empty_filter_service">Tidak ada layanan sesuai filter</string>
+    <string name="empty_filter_history">Tidak ada riwayat dengan status ini</string>
 </resources>
