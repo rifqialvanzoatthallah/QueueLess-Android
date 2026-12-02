@@ -169,7 +169,7 @@ class MahasiswaViewModel : ViewModel() {
         val byQuota = when (currentServiceFilter) {
             FILTER_AVAILABLE -> activeServicesCache.filter { service ->
                 val usedToday = if (service.tanggalTerakhir == today) service.antreanTerakhir else 0
-                (service.kuotaHarian - usedToday) > 0
+                (service.kuotaHarian - usedToday) > 0 && service.isOpenNow()
             }
             FILTER_FULL -> activeServicesCache.filter { service ->
                 val usedToday = if (service.tanggalTerakhir == today) service.antreanTerakhir else 0

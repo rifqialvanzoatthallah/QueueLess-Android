@@ -36,7 +36,9 @@ class DetailServiceActivity : AppCompatActivity() {
             deskripsi = intent.getStringExtra(EXTRA_DESKRIPSI).orEmpty(),
             estimasiMenit = intent.getIntExtra(EXTRA_ESTIMASI, 10),
             kuotaHarian = intent.getIntExtra(EXTRA_KUOTA, 50),
-            isAktif = true,
+            jamBuka = intent.getStringExtra(EXTRA_JAM_BUKA).orEmpty().ifEmpty { "08:00" },
+            jamTutup = intent.getStringExtra(EXTRA_JAM_TUTUP).orEmpty().ifEmpty { "16:00" },
+            isAktif = intent.getBooleanExtra(EXTRA_IS_AKTIF, true),
             antreanTerakhir = intent.getIntExtra(EXTRA_ANTREAN_TERAKHIR, 0),
             tanggalTerakhir = intent.getStringExtra(EXTRA_TANGGAL_TERAKHIR).orEmpty()
         )
@@ -46,6 +48,26 @@ class DetailServiceActivity : AppCompatActivity() {
 
         binding.btnBackDetail.setOnClickListener { finish() }
         binding.btnTakeQueue.setOnClickListener {
+            if (!currentService.isAktif) {
+                Snackbar.make(
+                    binding.root,
+                    getString(R.string.msg_service_closed),
+                    Snackbar.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
+            if (!currentService.isOpenNow()) {
+                Snackbar.make(
+                    binding.root,
+                    getString(
+                        R.string.msg_service_outside_hours,
+                        currentService.jamBuka,
+                        currentService.jamTutup
+                    ),
+                    Snackbar.LENGTH_LONG
+                ).show()
+                return@setOnClickListener
+            }
             if (remainingQuota <= 0) {
                 Snackbar.make(
                     binding.root,
@@ -73,8 +95,10 @@ class DetailServiceActivity : AppCompatActivity() {
         remainingQuota = (service.kuotaHarian - usedToday).coerceAtLeast(0)
         binding.tvDetailQuota.text =
             getString(R.string.label_sisa_kuota_hari_ini, remainingQuota, service.kuotaHarian)
+        binding.tvDetailHours.text =
+            getString(R.string.label_operating_hours_format, service.jamBuka, service.jamTutup)
 
-        updateTakeQueueButtonState(isAvailable = remainingQuota > 0)
+        updateTakeQueueButtonState(isAvailable = remainingQuota > 0 && service.isOpenNow())
     }
 
     private fun updateTakeQueueButtonState(isAvailable: Boolean) {
@@ -104,7 +128,9 @@ class DetailServiceActivity : AppCompatActivity() {
             if (loading) {
                 binding.btnTakeQueue.isEnabled = false
             } else {
-                updateTakeQueueButtonState(isAvailable = remainingQuota > 0)
+                updateTakeQueueButtonState(
+                    isAvailable = remainingQuota > 0 && currentService.isOpenNow()
+                )
             }
         }
 
@@ -117,11 +143,18 @@ class DetailServiceActivity : AppCompatActivity() {
                 setResult(Activity.RESULT_OK, resultIntent)
                 finish()
             }.onFailure { error ->
-                updateTakeQueueButtonState(isAvailable = remainingQuota > 0)
+                updateTakeQueueButtonState(
+                    isAvailable = remainingQuota > 0 && currentService.isOpenNow()
+                )
                 val msg = when (error.message) {
                     "ACTIVE_QUEUE_EXISTS" -> getString(R.string.msg_active_queue_exists)
                     "QUOTA_FULL" -> getString(R.string.msg_quota_full)
                     "SERVICE_CLOSED" -> getString(R.string.msg_service_closed)
+                    "SERVICE_OUTSIDE_HOURS" -> getString(
+                        R.string.msg_service_outside_hours,
+                        currentService.jamBuka,
+                        currentService.jamTutup
+                    )
                     else -> getString(R.string.err_general, error.localizedMessage.orEmpty())
                 }
                 Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
@@ -136,6 +169,9 @@ class DetailServiceActivity : AppCompatActivity() {
         const val EXTRA_DESKRIPSI = "extra_deskripsi"
         const val EXTRA_ESTIMASI = "extra_estimasi"
         const val EXTRA_KUOTA = "extra_kuota"
+        const val EXTRA_JAM_BUKA = "extra_jam_buka"
+        const val EXTRA_JAM_TUTUP = "extra_jam_tutup"
+        const val EXTRA_IS_AKTIF = "extra_is_aktif"
         const val EXTRA_ANTREAN_TERAKHIR = "extra_antrean_terakhir"
         const val EXTRA_TANGGAL_TERAKHIR = "extra_tanggal_terakhir"
         const val RESULT_QUEUE_NUMBER = "result_queue_number"

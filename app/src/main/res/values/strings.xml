@@ -325,4 +325,15 @@
     <string name="cd_qr_icon">Ikon Kode QR</string>
     <string name="cd_camera_icon">Ikon Kamera</string>
     <string name="cd_gallery_icon">Ikon Galeri</string>
+
+    <!-- Jam Operasional Layanan -->
+    <string name="hint_service_open_time">Jam Buka (WIB)</string>
+    <string name="hint_service_close_time">Jam Tutup (WIB)</string>
+    <string name="title_pick_open_time">Pilih Jam Buka Layanan</string>
+    <string name="title_pick_close_time">Pilih Jam Tutup Layanan</string>
+    <string name="err_close_before_open">Jam tutup harus lebih akhir dari jam buka</string>
+    <string name="label_operating_hours_format">Jam Operasional: %1$s – \%2$s WIB</string>
+    <string name="label_service_active_open">Buka (%1$s – \%2$s)</string>
+    <string name="label_service_closed_hours">Tutup (Buka %1$s – \%2$s)</string>
+    <string name="msg_service_outside_hours">Layanan hanya beroperasi pada pukul %1$s – \%2$s WIB.</string>
 </resources>

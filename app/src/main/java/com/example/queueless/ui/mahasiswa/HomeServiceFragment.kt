@@ -139,6 +139,9 @@ class HomeServiceFragment : Fragment() {
             putExtra(DetailServiceActivity.EXTRA_DESKRIPSI, service.deskripsi)
             putExtra(DetailServiceActivity.EXTRA_ESTIMASI, service.estimasiMenit)
             putExtra(DetailServiceActivity.EXTRA_KUOTA, service.kuotaHarian)
+            putExtra(DetailServiceActivity.EXTRA_JAM_BUKA, service.jamBuka)
+            putExtra(DetailServiceActivity.EXTRA_JAM_TUTUP, service.jamTutup)
+            putExtra(DetailServiceActivity.EXTRA_IS_AKTIF, service.isAktif)
             putExtra(DetailServiceActivity.EXTRA_ANTREAN_TERAKHIR, service.antreanTerakhir)
             putExtra(DetailServiceActivity.EXTRA_TANGGAL_TERAKHIR, service.tanggalTerakhir)
         }

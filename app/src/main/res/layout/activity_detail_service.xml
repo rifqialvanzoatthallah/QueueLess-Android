@@ -95,6 +95,15 @@
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
+                    <TextView
+                        android:id="@+id/tvDetailHours"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textColor="@color/primary_blue"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"

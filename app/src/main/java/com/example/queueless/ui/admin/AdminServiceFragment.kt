@@ -98,6 +98,8 @@ class AdminServiceFragment : Fragment() {
             putExtra(FormServiceActivity.EXTRA_DESKRIPSI, service.deskripsi)
             putExtra(FormServiceActivity.EXTRA_ESTIMASI, service.estimasiMenit)
             putExtra(FormServiceActivity.EXTRA_KUOTA, service.kuotaHarian)
+            putExtra(FormServiceActivity.EXTRA_JAM_BUKA, service.jamBuka)
+            putExtra(FormServiceActivity.EXTRA_JAM_TUTUP, service.jamTutup)
             putExtra(FormServiceActivity.EXTRA_IS_AKTIF, service.isAktif)
             putExtra(FormServiceActivity.EXTRA_ANTREAN_TERAKHIR, service.antreanTerakhir)
             putExtra(FormServiceActivity.EXTRA_TANGGAL_TERAKHIR, service.tanggalTerakhir)

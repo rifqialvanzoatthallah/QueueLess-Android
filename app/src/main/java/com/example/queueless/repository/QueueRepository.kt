@@ -150,6 +150,21 @@ class QueueRepository {
                         )
                     }
 
+                    val jamBuka = snap.getString("jamBuka") ?: "08:00"
+                    val jamTutup = snap.getString("jamTutup") ?: "16:00"
+                    val liveService = Service(
+                        id = snap.id,
+                        isAktif = isAktif,
+                        jamBuka = jamBuka,
+                        jamTutup = jamTutup
+                    )
+                    if (!liveService.isOpenNow()) {
+                        throw FirebaseFirestoreException(
+                            "SERVICE_OUTSIDE_HOURS",
+                            FirebaseFirestoreException.Code.ABORTED
+                        )
+                    }
+
                     val kuotaHarian = (snap.getLong("kuotaHarian") ?: 0L).toInt()
                     val lastDate = snap.getString("tanggalTerakhir").orEmpty()
                     val lastNumber = if (lastDate == today) {

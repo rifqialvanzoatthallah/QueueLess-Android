@@ -30,16 +30,33 @@ class ServiceAdapter(
             binding.tvServiceKuota.text =
                 ctx.getString(R.string.label_kuota_format, service.kuotaHarian)
 
-            if (service.isAktif) {
-                binding.tvServiceStatus.text = ctx.getString(R.string.label_service_active)
-                binding.tvServiceStatus.setTextColor(
-                    ContextCompat.getColor(ctx, R.color.status_called)
-                )
-            } else {
-                binding.tvServiceStatus.text = ctx.getString(R.string.label_service_inactive)
-                binding.tvServiceStatus.setTextColor(
-                    ContextCompat.getColor(ctx, R.color.error_red)
-                )
+            when {
+                service.isOpenNow() -> {
+                    binding.tvServiceStatus.text = ctx.getString(
+                        R.string.label_service_active_open,
+                        service.jamBuka,
+                        service.jamTutup
+                    )
+                    binding.tvServiceStatus.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.status_called)
+                    )
+                }
+                service.isAktif -> {
+                    binding.tvServiceStatus.text = ctx.getString(
+                        R.string.label_service_closed_hours,
+                        service.jamBuka,
+                        service.jamTutup
+                    )
+                    binding.tvServiceStatus.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.error_red)
+                    )
+                }
+                else -> {
+                    binding.tvServiceStatus.text = ctx.getString(R.string.label_service_inactive)
+                    binding.tvServiceStatus.setTextColor(
+                        ContextCompat.getColor(ctx, R.color.error_red)
+                    )
+                }
             }
 
             binding.btnDeleteService.visibility = if (isAdmin) View.VISIBLE else View.GONE
