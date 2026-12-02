@@ -1,16 +1,25 @@
 package com.example.queueless.ui.admin
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.queueless.R
 import com.example.queueless.adapter.QueueAdapter
 import com.example.queueless.databinding.FragmentAdminQueueBinding
+import com.example.queueless.utils.QrCodeHelper
 import com.example.queueless.viewmodel.AdminViewModel
+import com.google.android.material.snackbar.Snackbar
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -21,6 +30,43 @@ class AdminQueueFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
     private lateinit var queueAdapter: QueueAdapter
+
+    private val qrScanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val rawText = result.contents
+        if (!rawText.isNullOrBlank()) {
+            viewModel.verifyQueueFromQrPayload(rawText)
+        }
+    }
+
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            launchCameraScanner()
+        } else {
+            Snackbar.make(
+                binding.root,
+                getString(R.string.msg_camera_permission_denied),
+                Snackbar.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private val pickQrImageLauncher = registerForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri ?: return@registerForActivityResult
+        val decoded = QrCodeHelper.decodeQrFromUri(requireContext(), uri)
+        if (!decoded.isNullOrBlank()) {
+            viewModel.verifyQueueFromQrPayload(decoded)
+        } else {
+            Snackbar.make(
+                binding.root,
+                getString(R.string.msg_qr_not_detected),
+                Snackbar.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -42,8 +88,49 @@ class AdminQueueFragment : Fragment() {
         binding.btnCallNext.setOnClickListener { viewModel.callNextQueue() }
         binding.btnFinishQueue.setOnClickListener { viewModel.finishCurrentQueue() }
         binding.btnRecallQueue.setOnClickListener { viewModel.recallCurrentQueue() }
+        binding.btnScanQr.setOnClickListener { showScanOptionsDialog() }
 
         observeViewModel()
+    }
+
+    private fun showScanOptionsDialog() {
+        val options = arrayOf(
+            getString(R.string.option_scan_camera),
+            getString(R.string.option_scan_gallery)
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.dialog_scan_qr_title))
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> checkCameraPermissionAndScan()
+                    1 -> pickQrImageLauncher.launch("image/*")
+                }
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
+    private fun checkCameraPermissionAndScan() {
+        val granted = ContextCompat.checkSelfPermission(
+            requireContext(),
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (granted) {
+            launchCameraScanner()
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    private fun launchCameraScanner() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt(getString(R.string.prompt_scan_qr))
+            setBeepEnabled(true)
+            setOrientationLocked(false)
+        }
+        qrScanLauncher.launch(options)
     }
 
     private fun observeViewModel() {

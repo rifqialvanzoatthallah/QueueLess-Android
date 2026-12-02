@@ -210,4 +210,45 @@ class QueueRepository {
             .addOnSuccessListener { onResult(Result.success(Unit)) }
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
+
+    fun verifyAndCompleteQueueByQr(queueId: String, onResult: (Result<String>) -> Unit) {
+        val today = getTodayDateString()
+        val queueRef = db.collection("queues").document(queueId)
+
+        db.runTransaction { transaction ->
+            val snap = transaction.get(queueRef)
+            if (!snap.exists()) {
+                throw FirebaseFirestoreException(
+                    "QR_NOT_FOUND",
+                    FirebaseFirestoreException.Code.NOT_FOUND
+                )
+            }
+
+            val tanggal = snap.getString("tanggal").orEmpty()
+            if (tanggal != today) {
+                throw FirebaseFirestoreException(
+                    "QR_EXPIRED",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+
+            val status = snap.getString("status").orEmpty()
+            if (status != "Menunggu" && status != "Dipanggil") {
+                throw FirebaseFirestoreException(
+                    "QR_ALREADY_DONE",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+
+            val nomorAntrean = snap.getString("nomorAntrean").orEmpty()
+            val namaMahasiswa = snap.getString("namaMahasiswa").orEmpty()
+
+            transaction.update(queueRef, "status", "Selesai")
+            "$nomorAntrean ($namaMahasiswa)"
+        }.addOnSuccessListener { verifiedInfo ->
+            onResult(Result.success(verifiedInfo))
+        }.addOnFailureListener { e ->
+            onResult(Result.failure(e))
+        }
+    }
 }

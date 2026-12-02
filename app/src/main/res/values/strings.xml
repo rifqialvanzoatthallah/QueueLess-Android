@@ -252,4 +252,18 @@
     <string name="filter_quota_full">Kuota Penuh</string>
     <string name="empty_filter_service">Tidak ada layanan sesuai filter</string>
     <string name="empty_filter_history">Tidak ada riwayat dengan status ini</string>
+
+    <!-- Pemindai QR Code Admin -->
+    <string name="btn_recall_short">Panggil Ulang</string>
+    <string name="btn_scan_qr">Pindai QR</string>
+    <string name="dialog_scan_qr_title">Verifikasi Tiket QR Code</string>
+    <string name="option_scan_camera">Pindai dengan Kamera</string>
+    <string name="option_scan_gallery">Pilih Gambar QR dari Galeri</string>
+    <string name="prompt_scan_qr">Arahkan kamera ke kode QR tiket antrean mahasiswa</string>
+    <string name="msg_camera_permission_denied">Izin kamera ditolak. Anda tetap dapat memindai tiket melalui gambar di galeri.</string>
+    <string name="msg_qr_not_detected">Kode QR tidak terbaca pada gambar yang dipilih.</string>
+    <string name="msg_qr_invalid">Format kode QR tidak valid atau bukan tiket QueueLess.</string>
+    <string name="msg_qr_expired">Tiket QR Code %1$s sudah kedaluwarsa (bukan jadwal hari ini).</string>
+    <string name="msg_qr_already_done">Antrean pada tiket QR ini sudah selesai atau dibatalkan.</string>
+    <string name="msg_qr_verified">Tiket %1$s berhasil diverifikasi dan diselesaikan!</string>
 </resources>

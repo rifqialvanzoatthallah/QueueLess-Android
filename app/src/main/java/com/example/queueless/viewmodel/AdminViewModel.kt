@@ -179,6 +179,44 @@ class AdminViewModel : ViewModel() {
         }
     }
 
+    fun verifyQueueFromQrPayload(rawPayload: String) {
+        val parts = rawPayload.trim().split("|")
+        if (parts.size != 5 || parts[0] != "QUEUELESS") {
+            _toastEvent.value = Pair("QR_INVALID", null)
+            return
+        }
+
+        val queueId = parts[1].trim()
+        val nomorAntrean = parts[2].trim()
+        val tanggal = parts[4].trim()
+
+        if (queueId.isEmpty() || nomorAntrean.isEmpty()) {
+            _toastEvent.value = Pair("QR_INVALID", null)
+            return
+        }
+
+        if (tanggal != queueRepository.getTodayDateString()) {
+            _toastEvent.value = Pair("QR_EXPIRED", nomorAntrean)
+            return
+        }
+
+        _isLoading.value = true
+        queueRepository.verifyAndCompleteQueueByQr(queueId) { result ->
+            _isLoading.value = false
+            result.onSuccess { verifiedInfo ->
+                _toastEvent.value = Pair("QR_VERIFIED", verifiedInfo)
+            }.onFailure { e ->
+                val msg = e.message.orEmpty()
+                when {
+                    msg.contains("QR_NOT_FOUND") -> _toastEvent.value = Pair("QR_INVALID", null)
+                    msg.contains("QR_EXPIRED") -> _toastEvent.value = Pair("QR_EXPIRED", nomorAntrean)
+                    msg.contains("QR_ALREADY_DONE") -> _toastEvent.value = Pair("QR_ALREADY_DONE", nomorAntrean)
+                    else -> _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                }
+            }
+        }
+    }
+
     fun logout() {
         authRepository.logout()
     }
