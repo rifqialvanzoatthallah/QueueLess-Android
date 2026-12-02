@@ -33,6 +33,10 @@ class AdminViewModel : ViewModel() {
     private val _historyQueues = MutableLiveData<List<Queue>>(emptyList())
     val historyQueues: LiveData<List<Queue>> = _historyQueues
 
+    // Triple(Total Hari Ini, Menunggu, Selesai)
+    private val _dailyStats = MutableLiveData(Triple(0, 0, 0))
+    val dailyStats: LiveData<Triple<Int, Int, Int>> = _dailyStats
+
     private val _adminProfile = MutableLiveData<User?>()
     val adminProfile: LiveData<User?> = _adminProfile
 
@@ -65,11 +69,15 @@ class AdminViewModel : ViewModel() {
         queuesListener = queueRepository.observeTodayQueues(
             onUpdate = { todayList ->
                 _isLoading.value = false
+                val waiting = todayList.filter { it.status == "Menunggu" }
+                val doneCount = todayList.count { it.status == "Selesai" }
+
                 _currentlyServing.value = todayList.firstOrNull { it.status == "Dipanggil" }
-                _waitingQueues.value = todayList.filter { it.status == "Menunggu" }
+                _waitingQueues.value = waiting
                 _historyQueues.value = todayList.filter {
                     it.status == "Selesai" || it.status == "Dibatalkan"
                 }.sortedByDescending { it.nomorUrut }
+                _dailyStats.value = Triple(todayList.size, waiting.size, doneCount)
             },
             onError = { e ->
                 _isLoading.value = false
@@ -145,6 +153,15 @@ class AdminViewModel : ViewModel() {
                 _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
             }
         }
+    }
+
+    fun recallCurrentQueue() {
+        val current = _currentlyServing.value
+        if (current == null) {
+            _toastEvent.value = Pair("NO_SERVING_TO_FINISH", null)
+            return
+        }
+        _toastEvent.value = Pair("QUEUE_CALLED", current.nomorAntrean)
     }
 
     fun finishCurrentQueue() {

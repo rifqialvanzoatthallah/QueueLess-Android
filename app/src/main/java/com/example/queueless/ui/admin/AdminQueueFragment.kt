@@ -41,6 +41,7 @@ class AdminQueueFragment : Fragment() {
 
         binding.btnCallNext.setOnClickListener { viewModel.callNextQueue() }
         binding.btnFinishQueue.setOnClickListener { viewModel.finishCurrentQueue() }
+        binding.btnRecallQueue.setOnClickListener { viewModel.recallCurrentQueue() }
 
         observeViewModel()
     }
@@ -59,6 +60,12 @@ class AdminQueueFragment : Fragment() {
             binding.progressBarQueue.visibility = if (loading) View.VISIBLE else View.GONE
         }
 
+        viewModel.dailyStats.observe(viewLifecycleOwner) { (total, waiting, done) ->
+            binding.tvStatTotal.text = total.toString()
+            binding.tvStatWaiting.text = waiting.toString()
+            binding.tvStatDone.text = done.toString()
+        }
+
         viewModel.currentlyServing.observe(viewLifecycleOwner) { queue ->
             if (queue != null) {
                 binding.tvServingNumber.text = queue.nomorAntrean
@@ -69,11 +76,15 @@ class AdminQueueFragment : Fragment() {
                     queue.nimMahasiswa
                 )
                 binding.btnFinishQueue.isEnabled = true
+                binding.btnRecallQueue.isEnabled = true
+                binding.btnRecallQueue.alpha = 1.0f
             } else {
                 binding.tvServingNumber.text = getString(R.string.label_no_serving)
                 binding.tvServingNumber.textSize = 20f
                 binding.tvServingDetail.text = ""
                 binding.btnFinishQueue.isEnabled = false
+                binding.btnRecallQueue.isEnabled = false
+                binding.btnRecallQueue.alpha = 0.5f
             }
         }
 

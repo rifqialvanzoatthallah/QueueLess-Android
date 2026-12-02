@@ -239,4 +239,10 @@
     <string name="guide_admin_step4_desc">Gunakan menu Pengaturan Loket &amp; Suara untuk menyesuaikan nama loket tujuan dan kecepatan pelafalan suara pengumuman.</string>
 
     <string name="btn_understand">Mengerti</string>
+
+    <!-- Statistik Harian & Panggil Ulang Admin -->
+    <string name="stat_total_today">Total Antrean</string>
+    <string name="stat_waiting_today">Menunggu</string>
+    <string name="stat_done_today">Selesai</string>
+    <string name="btn_recall_queue">Panggil Ulang Suara</string>
 </resources>
