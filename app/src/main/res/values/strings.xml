@@ -275,4 +275,12 @@
     <string name="dialog_qr_call_title">Antrean Urutan Berikutnya</string>
     <string name="dialog_qr_call_msg">Nomor %1$s (%2$s) berada di urutan terdepan dan belum dipanggil. Panggil ke loket sekarang?</string>
     <string name="btn_yes_call_now">Panggil Sekarang</string>
+
+
+    <!-- Konfirmasi Tombol Selesai Layani -->
+    <string name="dialog_finish_confirm_title">Selesaikan Layanan Antrean</string>
+    <string name="dialog_finish_confirm_msg">Nomor Antrean: %1$s\nMahasiswa: %2$s (%3$s)\nLayanan: %4$s\n\nPilih metode penyelesaian layanan:</string>
+    <string name="btn_verify_qr_finish">Verifikasi QR</string>
+    <string name="btn_finish_manual">Selesai Manual</string>
+    <string name="msg_qr_mismatch_serving">Tiket QR tidak sesuai dengan antrean yang sedang dipanggil (%1$s).</string>
 </resources>

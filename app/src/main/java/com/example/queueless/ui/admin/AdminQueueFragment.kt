@@ -87,11 +87,39 @@ class AdminQueueFragment : Fragment() {
         binding.rvWaitingQueues.adapter = queueAdapter
 
         binding.btnCallNext.setOnClickListener { viewModel.callNextQueue() }
-        binding.btnFinishQueue.setOnClickListener { viewModel.finishCurrentQueue() }
+        binding.btnFinishQueue.setOnClickListener {
+            val current = viewModel.currentlyServing.value
+            if (current == null) {
+                viewModel.finishCurrentQueue()
+            } else {
+                showFinishConfirmationDialog(current)
+            }
+        }
         binding.btnRecallQueue.setOnClickListener { viewModel.recallCurrentQueue() }
         binding.btnScanQr.setOnClickListener { showScanOptionsDialog() }
 
         observeViewModel()
+    }
+
+    private fun showFinishConfirmationDialog(queue: Queue) {
+        val message = getString(
+            R.string.dialog_finish_confirm_msg,
+            queue.nomorAntrean,
+            queue.namaMahasiswa,
+            queue.nimMahasiswa,
+            queue.namaLayanan
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(getString(R.string.dialog_finish_confirm_title))
+            .setMessage(message)
+            .setPositiveButton(getString(R.string.btn_verify_qr_finish)) { _, _ ->
+                showScanOptionsDialog()
+            }
+            .setNeutralButton(getString(R.string.btn_finish_manual)) { _, _ ->
+                viewModel.finishCurrentQueue()
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
     }
 
     private fun showScanOptionsDialog() {
@@ -204,6 +232,7 @@ class AdminQueueFragment : Fragment() {
                     queue.nimMahasiswa
                 )
                 binding.btnFinishQueue.isEnabled = true
+                binding.btnFinishQueue.alpha = 1.0f
                 binding.btnRecallQueue.isEnabled = true
                 binding.btnRecallQueue.alpha = 1.0f
             } else {
@@ -211,6 +240,7 @@ class AdminQueueFragment : Fragment() {
                 binding.tvServingNumber.textSize = 20f
                 binding.tvServingDetail.text = ""
                 binding.btnFinishQueue.isEnabled = false
+                binding.btnFinishQueue.alpha = 0.5f
                 binding.btnRecallQueue.isEnabled = false
                 binding.btnRecallQueue.alpha = 0.5f
             }

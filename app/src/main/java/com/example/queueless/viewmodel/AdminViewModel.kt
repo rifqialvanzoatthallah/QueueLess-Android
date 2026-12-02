@@ -205,6 +205,12 @@ class AdminViewModel : ViewModel() {
             return
         }
 
+        val activeServing = _currentlyServing.value
+        if (activeServing != null && activeServing.id != queueId) {
+            _toastEvent.value = Pair("QR_MISMATCH_SERVING", activeServing.nomorAntrean)
+            return
+        }
+
         _isLoading.value = true
         queueRepository.fetchQueueById(queueId) { result ->
             _isLoading.value = false
