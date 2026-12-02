@@ -4,6 +4,9 @@
         <item name="colorOnPrimary">@color/text_white</item>
         <item name="colorSecondary">@color/secondary_teal</item>
         <item name="colorOnSecondary">@color/text_white</item>
+        <item name="colorSecondaryContainer">@color/primary_blue_light</item>
+        <item name="colorOnSecondaryContainer">@color/primary_blue_dark</item>
+        <item name="colorControlHighlight">@color/primary_blue_light</item>
         <item name="android:colorBackground">@color/background_light</item>
         <item name="colorSurface">@color/surface_white</item>
         <item name="colorOnSurface">@color/text_primary</item>
