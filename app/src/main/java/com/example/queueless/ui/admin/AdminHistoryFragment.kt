@@ -105,20 +105,38 @@ class AdminHistoryFragment : Fragment() {
         sheetDialog.setContentView(sheetBinding.root)
         applyTransparentSheetContainer(sheetDialog)
 
-        val historyList = viewModel.historyQueues.value.orEmpty()
+        val allHistory = viewModel.historyQueues.value.orEmpty()
         sheetBinding.tvHistorySheetTitle.text = getString(R.string.label_today_history)
-        sheetBinding.tvHistorySheetBadge.text =
-            getString(R.string.badge_history_count, historyList.size)
 
         val adapter = QueueAdapter()
         sheetBinding.rvHistorySheet.layoutManager = LinearLayoutManager(ctx)
         sheetBinding.rvHistorySheet.adapter = adapter
-        adapter.submitList(historyList)
 
-        sheetBinding.layoutEmptyHistorySheet.visibility =
-            if (historyList.isEmpty()) View.VISIBLE else View.GONE
-        sheetBinding.rvHistorySheet.visibility =
-            if (historyList.isEmpty()) View.GONE else View.VISIBLE
+        fun applyHistoryFilter(checkedId: Int) {
+            val filtered = when (checkedId) {
+                R.id.chipHistoryDone -> allHistory.filter { it.status == "Selesai" }
+                R.id.chipHistoryCancelled -> allHistory.filter { it.status == "Dibatalkan" }
+                else -> allHistory
+            }
+            sheetBinding.tvHistorySheetBadge.text =
+                getString(R.string.badge_history_count, filtered.size)
+            adapter.submitList(filtered)
+
+            sheetBinding.layoutEmptyHistorySheet.visibility =
+                if (filtered.isEmpty()) View.VISIBLE else View.GONE
+            sheetBinding.rvHistorySheet.visibility =
+                if (filtered.isEmpty()) View.GONE else View.VISIBLE
+            sheetBinding.tvEmptyHistorySheetMsg.text = if (allHistory.isEmpty()) {
+                getString(R.string.empty_history)
+            } else {
+                getString(R.string.empty_filter_history)
+            }
+        }
+
+        applyHistoryFilter(R.id.chipHistoryAll)
+        sheetBinding.chipGroupHistoryFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            applyHistoryFilter(checkedIds.firstOrNull() ?: R.id.chipHistoryAll)
+        }
 
         sheetDialog.show()
     }

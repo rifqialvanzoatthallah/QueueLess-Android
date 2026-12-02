@@ -58,6 +58,10 @@ dependencies {
     // QR Code Generator (ZXing Core)
     implementation("com.google.zxing:core:3.5.3")
 
+    // QR Code Generator & Scanner (ZXing)
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
     // Testing bawaan
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
