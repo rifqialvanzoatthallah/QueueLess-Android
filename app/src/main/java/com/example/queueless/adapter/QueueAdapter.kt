@@ -32,11 +32,25 @@ class QueueAdapter(
                 } ?: queue.tanggal
                 binding.tvQueueStudentInfo.text = timeText
             } else {
-                binding.tvQueueStudentInfo.text = ctx.getString(
-                    R.string.label_student_queue_info,
-                    queue.namaMahasiswa,
-                    queue.nimMahasiswa
-                )
+                val jamText = queue.waktuAmbil?.toDate()?.let { date ->
+                    SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID"))
+                        .format(date)
+                }.orEmpty()
+
+                binding.tvQueueStudentInfo.text = if (jamText.isNotEmpty()) {
+                    ctx.getString(
+                        R.string.label_admin_history_queue_info,
+                        queue.namaMahasiswa,
+                        queue.nimMahasiswa,
+                        jamText
+                    )
+                } else {
+                    ctx.getString(
+                        R.string.label_student_queue_info,
+                        queue.namaMahasiswa,
+                        queue.nimMahasiswa
+                    )
+                }
             }
 
             binding.tvQueueStatus.text = queue.status

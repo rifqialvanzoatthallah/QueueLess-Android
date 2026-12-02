@@ -135,6 +135,7 @@
     <string name="label_today_history">Riwayat Antrean Selesai Hari Ini</string>
     <string name="label_service_prefix_short">Kode %1$s</string>
     <string name="label_student_queue_info">%1$s (%2$s)</string>
+    <string name="label_admin_history_queue_info">%1$s (%2$s) • %3$s</string>
     <string name="msg_finish_current_first">Selesaikan antrean %1$s yang sedang dilayani terlebih dahulu</string>
     <string name="msg_no_serving_to_finish">Belum ada antrean yang sedang dipanggil</string>
     <string name="cd_add_service">Tambah Layanan Baru</string>
