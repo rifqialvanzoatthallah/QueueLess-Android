@@ -98,6 +98,7 @@ class AdminMainActivity : AppCompatActivity() {
                 "QUEUE_FINISHED" -> getString(R.string.msg_queue_finished, param.orEmpty())
                 "QR_INVALID" -> getString(R.string.msg_qr_invalid)
                 "QR_EXPIRED" -> getString(R.string.msg_qr_expired, param.orEmpty())
+                "QR_NOT_CALLED_YET" -> getString(R.string.msg_qr_not_called_yet, param.orEmpty())
                 "QR_ALREADY_DONE" -> getString(R.string.msg_qr_already_done)
                 "QR_VERIFIED" -> getString(R.string.msg_qr_verified, param.orEmpty())
                 else -> getString(R.string.err_general, param.orEmpty())

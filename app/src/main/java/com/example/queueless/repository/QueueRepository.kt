@@ -211,6 +211,22 @@ class QueueRepository {
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
 
+    fun fetchQueueById(queueId: String, onResult: (Result<Queue>) -> Unit) {
+        db.collection("queues").document(queueId)
+            .get()
+            .addOnSuccessListener { doc ->
+                val queue = doc.toObject(Queue::class.java)?.copy(id = doc.id)
+                if (queue != null) {
+                    onResult(Result.success(queue))
+                } else {
+                    onResult(Result.failure(Exception("QR_NOT_FOUND")))
+                }
+            }
+            .addOnFailureListener { e ->
+                onResult(Result.failure(e))
+            }
+    }
+
     fun verifyAndCompleteQueueByQr(queueId: String, onResult: (Result<String>) -> Unit) {
         val today = getTodayDateString()
         val queueRef = db.collection("queues").document(queueId)
@@ -233,7 +249,13 @@ class QueueRepository {
             }
 
             val status = snap.getString("status").orEmpty()
-            if (status != "Menunggu" && status != "Dipanggil") {
+            if (status == "Menunggu") {
+                throw FirebaseFirestoreException(
+                    "QR_NOT_CALLED_YET",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+            if (status != "Dipanggil") {
                 throw FirebaseFirestoreException(
                     "QR_ALREADY_DONE",
                     FirebaseFirestoreException.Code.ABORTED

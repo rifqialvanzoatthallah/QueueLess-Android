@@ -43,6 +43,10 @@ class AdminViewModel : ViewModel() {
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
+    // Pair(Queue terdeteksi, true jika masih Menunggu urutan #1 / false jika sudah Dipanggil)
+    private val _qrConfirmEvent = MutableLiveData<Pair<Queue, Boolean>?>()
+    val qrConfirmEvent: LiveData<Pair<Queue, Boolean>?> = _qrConfirmEvent
+
     private val _toastEvent = MutableLiveData<Pair<String, String?>?>()
     val toastEvent: LiveData<Pair<String, String?>?> = _toastEvent
 
@@ -195,26 +199,81 @@ class AdminViewModel : ViewModel() {
             return
         }
 
-        if (tanggal != queueRepository.getTodayDateString()) {
+        val today = queueRepository.getTodayDateString()
+        if (tanggal != today) {
             _toastEvent.value = Pair("QR_EXPIRED", nomorAntrean)
             return
         }
 
         _isLoading.value = true
-        queueRepository.verifyAndCompleteQueueByQr(queueId) { result ->
+        queueRepository.fetchQueueById(queueId) { result ->
             _isLoading.value = false
-            result.onSuccess { verifiedInfo ->
-                _toastEvent.value = Pair("QR_VERIFIED", verifiedInfo)
+            result.onSuccess { queue ->
+                if (queue.tanggal != today) {
+                    _toastEvent.value = Pair("QR_EXPIRED", queue.nomorAntrean)
+                    return@onSuccess
+                }
+
+                when (queue.status) {
+                    "Dipanggil" -> {
+                        _qrConfirmEvent.value = Pair(queue, false)
+                    }
+                    "Menunggu" -> {
+                        val hasActiveServing = _currentlyServing.value != null
+                        val isFirstInLine = _waitingQueues.value?.firstOrNull()?.id == queue.id
+                        if (!hasActiveServing && isFirstInLine) {
+                            _qrConfirmEvent.value = Pair(queue, true)
+                        } else {
+                            _toastEvent.value = Pair("QR_NOT_CALLED_YET", queue.nomorAntrean)
+                        }
+                    }
+                    else -> {
+                        _toastEvent.value = Pair("QR_ALREADY_DONE", queue.nomorAntrean)
+                    }
+                }
             }.onFailure { e ->
                 val msg = e.message.orEmpty()
-                when {
-                    msg.contains("QR_NOT_FOUND") -> _toastEvent.value = Pair("QR_INVALID", null)
-                    msg.contains("QR_EXPIRED") -> _toastEvent.value = Pair("QR_EXPIRED", nomorAntrean)
-                    msg.contains("QR_ALREADY_DONE") -> _toastEvent.value = Pair("QR_ALREADY_DONE", nomorAntrean)
-                    else -> _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                if (msg.contains("QR_NOT_FOUND")) {
+                    _toastEvent.value = Pair("QR_INVALID", null)
+                } else {
+                    _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
                 }
             }
         }
+    }
+
+    fun confirmQrAction(queue: Queue, isCallingFirst: Boolean) {
+        _isLoading.value = true
+        if (isCallingFirst) {
+            queueRepository.updateQueueStatus(queue.id, "Dipanggil") { result ->
+                _isLoading.value = false
+                result.onSuccess {
+                    _toastEvent.value = Pair("QUEUE_CALLED", queue.nomorAntrean)
+                }.onFailure { e ->
+                    _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                }
+            }
+        } else {
+            queueRepository.verifyAndCompleteQueueByQr(queue.id) { result ->
+                _isLoading.value = false
+                result.onSuccess { verifiedInfo ->
+                    _toastEvent.value = Pair("QR_VERIFIED", verifiedInfo)
+                }.onFailure { e ->
+                    val msg = e.message.orEmpty()
+                    when {
+                        msg.contains("QR_NOT_FOUND") -> _toastEvent.value = Pair("QR_INVALID", null)
+                        msg.contains("QR_EXPIRED") -> _toastEvent.value = Pair("QR_EXPIRED", queue.nomorAntrean)
+                        msg.contains("QR_NOT_CALLED_YET") -> _toastEvent.value = Pair("QR_NOT_CALLED_YET", queue.nomorAntrean)
+                        msg.contains("QR_ALREADY_DONE") -> _toastEvent.value = Pair("QR_ALREADY_DONE", queue.nomorAntrean)
+                        else -> _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                    }
+                }
+            }
+        }
+    }
+
+    fun clearQrConfirmEvent() {
+        _qrConfirmEvent.value = null
     }
 
     fun logout() {

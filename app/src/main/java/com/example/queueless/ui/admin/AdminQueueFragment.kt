@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.queueless.R
 import com.example.queueless.adapter.QueueAdapter
 import com.example.queueless.databinding.FragmentAdminQueueBinding
+import com.example.queueless.model.Queue
 import com.example.queueless.utils.QrCodeHelper
 import com.example.queueless.viewmodel.AdminViewModel
 import com.google.android.material.snackbar.Snackbar
@@ -133,6 +134,39 @@ class AdminQueueFragment : Fragment() {
         qrScanLauncher.launch(options)
     }
 
+    private fun showQrConfirmationDialog(queue: Queue, isCallingFirst: Boolean) {
+        val title = if (isCallingFirst) {
+            getString(R.string.dialog_qr_call_title)
+        } else {
+            getString(R.string.dialog_qr_verify_title)
+        }
+        val message = if (isCallingFirst) {
+            getString(R.string.dialog_qr_call_msg, queue.nomorAntrean, queue.namaMahasiswa)
+        } else {
+            getString(
+                R.string.dialog_qr_verify_msg,
+                queue.nomorAntrean,
+                queue.namaMahasiswa,
+                queue.nimMahasiswa,
+                queue.namaLayanan
+            )
+        }
+        val positiveText = if (isCallingFirst) {
+            getString(R.string.btn_yes_call_now)
+        } else {
+            getString(R.string.btn_yes_verify_finish)
+        }
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(positiveText) { _, _ ->
+                viewModel.confirmQrAction(queue, isCallingFirst)
+            }
+            .setNegativeButton(getString(R.string.btn_cancel), null)
+            .show()
+    }
+
     private fun observeViewModel() {
         viewModel.adminProfile.observe(viewLifecycleOwner) { user ->
             val firstName = user?.nama?.trim()?.substringBefore(" ").orEmpty()
@@ -151,6 +185,13 @@ class AdminQueueFragment : Fragment() {
             binding.tvStatTotal.text = total.toString()
             binding.tvStatWaiting.text = waiting.toString()
             binding.tvStatDone.text = done.toString()
+        }
+
+        viewModel.qrConfirmEvent.observe(viewLifecycleOwner) { event ->
+            event ?: return@observe
+            val (queue, isCallingFirst) = event
+            viewModel.clearQrConfirmEvent()
+            showQrConfirmationDialog(queue, isCallingFirst)
         }
 
         viewModel.currentlyServing.observe(viewLifecycleOwner) { queue ->

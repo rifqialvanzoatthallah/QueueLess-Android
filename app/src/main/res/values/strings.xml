@@ -266,4 +266,13 @@
     <string name="msg_qr_expired">Tiket QR Code %1$s sudah kedaluwarsa (bukan jadwal hari ini).</string>
     <string name="msg_qr_already_done">Antrean pada tiket QR ini sudah selesai atau dibatalkan.</string>
     <string name="msg_qr_verified">Tiket %1$s berhasil diverifikasi dan diselesaikan!</string>
+
+    <!-- Konfirmasi & Validasi Urutan Pemindai QR -->
+    <string name="msg_qr_not_called_yet">Nomor %1$s belum dipanggil. Layani atau panggil antrean sesuai urutan terlebih dahulu.</string>
+    <string name="dialog_qr_verify_title">Konfirmasi Verifikasi Tiket</string>
+    <string name="dialog_qr_verify_msg">Nomor Antrean: %1$s\nMahasiswa: %2$s (%3$s)\nLayanan: %4$s\n\nSelesaikan layanan untuk antrean ini?</string>
+    <string name="btn_yes_verify_finish">Verifikasi &amp; Selesai</string>
+    <string name="dialog_qr_call_title">Antrean Urutan Berikutnya</string>
+    <string name="dialog_qr_call_msg">Nomor %1$s (%2$s) berada di urutan terdepan dan belum dipanggil. Panggil ke loket sekarang?</string>
+    <string name="btn_yes_call_now">Panggil Sekarang</string>
 </resources>
