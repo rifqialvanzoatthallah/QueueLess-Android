@@ -283,4 +283,15 @@
     <string name="btn_verify_qr_finish">Verifikasi QR</string>
     <string name="btn_finish_manual">Selesai Manual</string>
     <string name="msg_qr_mismatch_serving">Tiket QR tidak sesuai dengan antrean yang sedang dipanggil (%1$s).</string>
+
+    <!-- BottomSheet Modern Konfirmasi & Pemindai QR -->
+    <string name="subtitle_finish_confirm">Pastikan data mahasiswa sesuai sebelum menyelesaikan layanan:</string>
+    <string name="btn_verify_qr_primary">Verifikasi Tiket QR Code</string>
+    <string name="btn_finish_manual_secondary">Selesai Manual (Tanpa QR)</string>
+    <string name="subtitle_scan_qr_options">Pilih metode pemindaian tiket QR Code mahasiswa</string>
+    <string name="option_scan_camera_desc">Arahkan kamera langsung ke kode QR di HP mahasiswa</string>
+    <string name="option_scan_gallery_desc">Pilih tangkapan layar tiket QR dari galeri perangkat</string>
+    <string name="cd_qr_icon">Ikon Kode QR</string>
+    <string name="cd_camera_icon">Ikon Kamera</string>
+    <string name="cd_gallery_icon">Ikon Galeri</string>
 </resources>

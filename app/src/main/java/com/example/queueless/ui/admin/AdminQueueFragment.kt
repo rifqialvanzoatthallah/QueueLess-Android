@@ -7,17 +7,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.queueless.R
 import com.example.queueless.adapter.QueueAdapter
+import com.example.queueless.databinding.DialogFinishQueueSheetBinding
+import com.example.queueless.databinding.DialogScanQrSheetBinding
 import com.example.queueless.databinding.FragmentAdminQueueBinding
 import com.example.queueless.model.Queue
 import com.example.queueless.utils.QrCodeHelper
 import com.example.queueless.viewmodel.AdminViewModel
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.snackbar.Snackbar
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -31,6 +33,7 @@ class AdminQueueFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
     private lateinit var queueAdapter: QueueAdapter
+    private var currentSheet: BottomSheetDialog? = null
 
     private val qrScanLauncher = registerForActivityResult(ScanContract()) { result ->
         val rawText = result.contents
@@ -101,42 +104,71 @@ class AdminQueueFragment : Fragment() {
         observeViewModel()
     }
 
+    private fun applyTransparentSheetContainer(sheetDialog: BottomSheetDialog) {
+        sheetDialog.setOnShowListener {
+            sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundResource(android.R.color.transparent)
+        }
+    }
+
     private fun showFinishConfirmationDialog(queue: Queue) {
-        val message = getString(
-            R.string.dialog_finish_confirm_msg,
-            queue.nomorAntrean,
-            queue.namaMahasiswa,
-            queue.nimMahasiswa,
-            queue.namaLayanan
-        )
-        AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.dialog_finish_confirm_title))
-            .setMessage(message)
-            .setPositiveButton(getString(R.string.btn_verify_qr_finish)) { _, _ ->
-                showScanOptionsDialog()
-            }
-            .setNeutralButton(getString(R.string.btn_finish_manual)) { _, _ ->
-                viewModel.finishCurrentQueue()
-            }
-            .setNegativeButton(getString(R.string.btn_cancel), null)
-            .show()
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val sheetBinding = DialogFinishQueueSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        sheetBinding.tvSheetFinishTitle.text = getString(R.string.dialog_finish_confirm_title)
+        sheetBinding.tvSheetFinishSubtitle.text = getString(R.string.subtitle_finish_confirm)
+        sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
+        sheetBinding.tvSheetStudentName.text = queue.namaMahasiswa
+        sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
+        sheetBinding.tvSheetServiceName.text = queue.namaLayanan
+
+        sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_verify_qr_primary)
+        sheetBinding.btnPrimarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            showScanOptionsDialog()
+        }
+
+        sheetBinding.btnSecondarySheetAction.visibility = View.VISIBLE
+        sheetBinding.btnSecondarySheetAction.text = getString(R.string.btn_finish_manual_secondary)
+        sheetBinding.btnSecondarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            viewModel.finishCurrentQueue()
+        }
+
+        sheetBinding.btnCancelFinishSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
     }
 
     private fun showScanOptionsDialog() {
-        val options = arrayOf(
-            getString(R.string.option_scan_camera),
-            getString(R.string.option_scan_gallery)
-        )
-        AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.dialog_scan_qr_title))
-            .setItems(options) { _, which ->
-                when (which) {
-                    0 -> checkCameraPermissionAndScan()
-                    1 -> pickQrImageLauncher.launch("image/*")
-                }
-            }
-            .setNegativeButton(getString(R.string.btn_cancel), null)
-            .show()
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val sheetBinding = DialogScanQrSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        sheetBinding.cardScanCamera.setOnClickListener {
+            sheetDialog.dismiss()
+            checkCameraPermissionAndScan()
+        }
+
+        sheetBinding.cardScanGallery.setOnClickListener {
+            sheetDialog.dismiss()
+            pickQrImageLauncher.launch("image/*")
+        }
+
+        sheetBinding.btnCancelScanSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
     }
 
     private fun checkCameraPermissionAndScan() {
@@ -163,36 +195,46 @@ class AdminQueueFragment : Fragment() {
     }
 
     private fun showQrConfirmationDialog(queue: Queue, isCallingFirst: Boolean) {
-        val title = if (isCallingFirst) {
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val sheetBinding = DialogFinishQueueSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        sheetBinding.tvSheetFinishTitle.text = if (isCallingFirst) {
             getString(R.string.dialog_qr_call_title)
         } else {
             getString(R.string.dialog_qr_verify_title)
         }
-        val message = if (isCallingFirst) {
+        sheetBinding.tvSheetFinishSubtitle.text = if (isCallingFirst) {
             getString(R.string.dialog_qr_call_msg, queue.nomorAntrean, queue.namaMahasiswa)
         } else {
-            getString(
-                R.string.dialog_qr_verify_msg,
-                queue.nomorAntrean,
-                queue.namaMahasiswa,
-                queue.nimMahasiswa,
-                queue.namaLayanan
-            )
+            getString(R.string.subtitle_finish_confirm)
         }
-        val positiveText = if (isCallingFirst) {
+
+        sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
+        sheetBinding.tvSheetStudentName.text = queue.namaMahasiswa
+        sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
+        sheetBinding.tvSheetServiceName.text = queue.namaLayanan
+
+        sheetBinding.btnPrimarySheetAction.text = if (isCallingFirst) {
             getString(R.string.btn_yes_call_now)
         } else {
             getString(R.string.btn_yes_verify_finish)
         }
+        sheetBinding.btnPrimarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            viewModel.confirmQrAction(queue, isCallingFirst)
+        }
 
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton(positiveText) { _, _ ->
-                viewModel.confirmQrAction(queue, isCallingFirst)
-            }
-            .setNegativeButton(getString(R.string.btn_cancel), null)
-            .show()
+        sheetBinding.btnSecondarySheetAction.visibility = View.GONE
+
+        sheetBinding.btnCancelFinishSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
     }
 
     private fun observeViewModel() {
@@ -257,6 +299,8 @@ class AdminQueueFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        currentSheet?.dismiss()
+        currentSheet = null
         super.onDestroyView()
         _binding = null
     }
