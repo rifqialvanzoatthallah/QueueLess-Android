@@ -4,6 +4,9 @@ import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.example.queueless.R
 import com.example.queueless.databinding.ActivityFormServiceBinding
 import com.example.queueless.model.Service
@@ -28,10 +31,30 @@ class FormServiceActivity : AppCompatActivity() {
         binding = ActivityFormServiceBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.headerForm.applyStatusBarTopPadding()
+        applyKeyboardInsets()
 
         loadIntentData()
         setupObservers()
         setupListeners()
+    }
+
+    private fun applyKeyboardInsets() {
+        val baseBottomPadding = binding.scrollViewForm.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.scrollViewForm) { view, insets ->
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val navInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bottomOffset = maxOf(imeInsets.bottom, navInsets.bottom)
+            view.updatePadding(bottom = baseBottomPadding + bottomOffset)
+
+            if (imeInsets.bottom > 0) {
+                currentFocus?.let { focusedView ->
+                    view.post {
+                        binding.scrollViewForm.smoothScrollTo(0, focusedView.bottom)
+                    }
+                }
+            }
+            insets
+        }
     }
 
     private fun loadIntentData() {

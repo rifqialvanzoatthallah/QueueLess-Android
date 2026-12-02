@@ -37,9 +37,13 @@
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/scrollViewForm"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingBottom="24dp">
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.QueueLess.Card"
@@ -64,6 +68,7 @@
                         android:id="@+id/etServiceName"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
                         android:inputType="textCapWords" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -79,6 +84,7 @@
                         android:id="@+id/etServicePrefix"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
                         android:inputType="textCapCharacters"
                         android:maxLength="3" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -112,6 +118,7 @@
                         android:id="@+id/etServiceEstimasi"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
                         android:inputType="number" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -127,6 +134,7 @@
                         android:id="@+id/etServiceKuota"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
                         android:inputType="number" />
                 </com.google.android.material.textfield.TextInputLayout>
 
