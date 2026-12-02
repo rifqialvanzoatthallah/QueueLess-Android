@@ -220,8 +220,13 @@ class QueueRepository {
     }
 
     fun updateQueueStatus(queueId: String, newStatus: String, onResult: (Result<Unit>) -> Unit) {
+        val updates = mutableMapOf<String, Any>("status" to newStatus)
+        when (newStatus) {
+            "Dipanggil" -> updates["waktuDipanggil"] = Timestamp.now()
+            "Selesai" -> updates["waktuSelesai"] = Timestamp.now()
+        }
         db.collection("queues").document(queueId)
-            .update("status", newStatus)
+            .update(updates)
             .addOnSuccessListener { onResult(Result.success(Unit)) }
             .addOnFailureListener { onResult(Result.failure(it)) }
     }
@@ -280,7 +285,13 @@ class QueueRepository {
             val nomorAntrean = snap.getString("nomorAntrean").orEmpty()
             val namaMahasiswa = snap.getString("namaMahasiswa").orEmpty()
 
-            transaction.update(queueRef, "status", "Selesai")
+            transaction.update(
+                queueRef,
+                mapOf(
+                    "status" to "Selesai",
+                    "waktuSelesai" to Timestamp.now()
+                )
+            )
             "$nomorAntrean ($namaMahasiswa)"
         }.addOnSuccessListener { verifiedInfo ->
             onResult(Result.success(verifiedInfo))

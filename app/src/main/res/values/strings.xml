@@ -336,4 +336,29 @@
     <string name="label_service_active_open">Buka (%1$s – \%2$s)</string>
     <string name="label_service_closed_hours">Tutup (Buka %1$s – \%2$s)</string>
     <string name="msg_service_outside_hours">Layanan hanya beroperasi pada pukul %1$s – \%2$s WIB.</string>
+
+    <!-- Ekspor Laporan Pelayanan (PDF / CSV) -->
+    <string name="menu_export_report">Ekspor Laporan Pelayanan</string>
+    <string name="menu_export_report_desc">Unduh rekap antrean &amp; rata-rata waktu layanan (PDF / CSV)</string>
+    <string name="dialog_export_title">Ekspor Laporan Pelayanan</string>
+    <string name="dialog_export_msg">Tanggal: %1$s\nJenis Layanan: \%2$d layanan\nTotal Antrean Hari Ini: %3$d (\%4$d selesai)\n\nPilih format file laporan yang ingin diunduh ke folder Download:</string>
+    <string name="btn_export_pdf">Unduh PDF</string>
+    <string name="btn_export_csv">Unduh CSV</string>
+    <string name="dialog_export_success_title">Laporan Berhasil Diunduh</string>
+    <string name="dialog_export_success_msg">File laporan berhasil disimpan di folder Download dengan nama:\n%1\$s</string>
+    <string name="btn_open_file">Buka File</string>
+    <string name="msg_no_app_open_file">Tidak ada aplikasi pembuka file di perangkat. File tersimpan di folder Download.</string>
+    <string name="msg_export_failed">Gagal mengekspor laporan: %1\$s</string>
+    <string name="subtitle_export_sheet">Unduh rekap harian ke folder Download perangkat</string>
+    <string name="label_export_date">Tanggal</string>
+    <string name="label_export_services">Layanan</string>
+    <string name="label_export_done">Selesai</string>
+    <string name="value_services_count">%1$d jenis</string>
+    <string name="value_done_ratio">%1$d / %2$d</string>
+    <string name="label_choose_export_format">Pilih Format Dokumen Laporan</string>
+    <string name="option_export_pdf_title">Dokumen PDF (.pdf)</string>
+    <string name="option_export_pdf_desc">Laporan formal A4 siap cetak berisi tabel rekap &amp; log antrean</string>
+    <string name="option_export_csv_title">Spreadsheet CSV (.csv)</string>
+    <string name="option_export_csv_desc">Data terstruktur siap diolah di Microsoft Excel atau Google Sheets</string>
+    <string name="label_saved_location">Tersimpan di folder Download perangkat</string>
 </resources>

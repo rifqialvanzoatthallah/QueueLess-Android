@@ -14,11 +14,14 @@ import com.example.queueless.R
 import com.example.queueless.adapter.QueueAdapter
 import com.example.queueless.databinding.DialogAboutSheetBinding
 import com.example.queueless.databinding.DialogAdminSettingsBinding
+import com.example.queueless.databinding.DialogExportReportSheetBinding
+import com.example.queueless.databinding.DialogExportSuccessSheetBinding
 import com.example.queueless.databinding.DialogGuideSheetBinding
 import com.example.queueless.databinding.DialogHistorySheetBinding
 import com.example.queueless.databinding.FragmentAdminHistoryBinding
 import com.example.queueless.ui.auth.LoginActivity
 import com.example.queueless.utils.ProfilePhotoHelper
+import com.example.queueless.utils.ReportExportHelper
 import com.example.queueless.utils.SettingsHelper
 import com.example.queueless.viewmodel.AdminViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -64,6 +67,7 @@ class AdminHistoryFragment : Fragment() {
         }
 
         binding.rowAdminHistory.setOnClickListener { showAdminHistorySheet() }
+        binding.rowAdminExportReport.setOnClickListener { showExportReportSheet() }
         binding.rowAdminTtsSettings.setOnClickListener { showAdminSettingsSheet() }
         binding.rowAdminGuide.setOnClickListener { showAdminGuideSheet() }
         binding.rowAdminAbout.setOnClickListener { showAboutBottomSheet() }
@@ -88,6 +92,106 @@ class AdminHistoryFragment : Fragment() {
         viewModel.historyQueues.observe(viewLifecycleOwner) { list ->
             binding.tvAdminHistoryCountPill.text =
                 getString(R.string.badge_history_count, list.size)
+        }
+    }
+
+    private fun showExportReportSheet() {
+        currentSheet?.dismiss()
+        val ctx = requireContext()
+        val sheetDialog = BottomSheetDialog(ctx)
+        currentSheet = sheetDialog
+        val sheetBinding = DialogExportReportSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        val dateStr = viewModel.getTodayDateString()
+        val services = viewModel.getAllServicesSnapshot()
+        val queues = viewModel.getTodayQueuesSnapshot()
+        val doneCount = queues.count { it.status == "Selesai" }
+        val adminName = viewModel.adminProfile.value?.nama.orEmpty()
+
+        sheetBinding.tvExportSummaryDate.text = dateStr
+        sheetBinding.tvExportSummaryServices.text =
+            getString(R.string.value_services_count, services.size)
+        sheetBinding.tvExportSummaryDone.text =
+            getString(R.string.value_done_ratio, doneCount, queues.size)
+
+        sheetBinding.cardExportPdf.setOnClickListener {
+            sheetDialog.dismiss()
+            val result = ReportExportHelper.exportDailyReportPdf(
+                context = ctx,
+                dateStr = dateStr,
+                adminName = adminName,
+                services = services,
+                queues = queues
+            )
+            handleExportResult(result)
+        }
+
+        sheetBinding.cardExportCsv.setOnClickListener {
+            sheetDialog.dismiss()
+            val result = ReportExportHelper.exportDailyReportCsv(
+                context = ctx,
+                dateStr = dateStr,
+                adminName = adminName,
+                services = services,
+                queues = queues
+            )
+            handleExportResult(result)
+        }
+
+        sheetBinding.btnCancelExportSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
+    }
+
+    private fun handleExportResult(result: Result<ReportExportHelper.ExportResult>) {
+        val ctx = requireContext()
+        result.onSuccess { exported ->
+            currentSheet?.dismiss()
+            val successDialog = BottomSheetDialog(ctx)
+            currentSheet = successDialog
+            val successBinding = DialogExportSuccessSheetBinding.inflate(layoutInflater)
+            successDialog.setContentView(successBinding.root)
+            applyTransparentSheetContainer(successDialog)
+
+            successBinding.tvExportedFileName.text = exported.fileName
+
+            if (exported.uri != null) {
+                successBinding.btnOpenExportedFile.visibility = View.VISIBLE
+                successBinding.btnOpenExportedFile.setOnClickListener {
+                    successDialog.dismiss()
+                    try {
+                        val openIntent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(exported.uri, exported.mimeType)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(Intent.createChooser(openIntent, exported.fileName))
+                    } catch (_: Exception) {
+                        Snackbar.make(
+                            binding.root,
+                            getString(R.string.msg_no_app_open_file),
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            } else {
+                successBinding.btnOpenExportedFile.visibility = View.GONE
+            }
+
+            successBinding.btnCloseExportSuccess.setOnClickListener {
+                successDialog.dismiss()
+            }
+
+            successDialog.show()
+        }.onFailure { error ->
+            Snackbar.make(
+                binding.root,
+                getString(R.string.msg_export_failed, error.localizedMessage.orEmpty()),
+                Snackbar.LENGTH_LONG
+            ).show()
         }
     }
 

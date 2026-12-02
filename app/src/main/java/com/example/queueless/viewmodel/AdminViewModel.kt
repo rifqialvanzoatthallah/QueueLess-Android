@@ -19,6 +19,7 @@ class AdminViewModel : ViewModel() {
     private var queuesListener: ListenerRegistration? = null
 
     private var allServicesCache: List<Service> = emptyList()
+    private var todayQueuesCache: List<Queue> = emptyList()
     private var currentSearchQuery: String = ""
 
     private val _filteredServices = MutableLiveData<List<Service>>(emptyList())
@@ -73,6 +74,7 @@ class AdminViewModel : ViewModel() {
         queuesListener = queueRepository.observeTodayQueues(
             onUpdate = { todayList ->
                 _isLoading.value = false
+                todayQueuesCache = todayList
                 val waiting = todayList.filter { it.status == "Menunggu" }
                 val doneCount = todayList.count { it.status == "Selesai" }
 
@@ -96,6 +98,12 @@ class AdminViewModel : ViewModel() {
             result.onSuccess { _adminProfile.value = it }
         }
     }
+
+    fun getAllServicesSnapshot(): List<Service> = allServicesCache
+
+    fun getTodayQueuesSnapshot(): List<Queue> = todayQueuesCache
+
+    fun getTodayDateString(): String = queueRepository.getTodayDateString()
 
     fun setSearchQuery(query: String) {
         currentSearchQuery = query

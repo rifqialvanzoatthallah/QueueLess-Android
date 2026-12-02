@@ -187,7 +187,71 @@
                     android:layout_marginStart="67dp"
                     android:background="@color/divider_gray" />
 
-                <!-- 2. Pengaturan Loket & Panggilan Suara -->
+                <!-- 2. Ekspor Laporan Pelayanan (PDF / CSV) -->
+                <LinearLayout
+                    android:id="@+id/rowAdminExportReport"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="15dp">
+
+                    <FrameLayout
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/bg_icon_container"
+                        android:backgroundTint="@color/icon_bg_guide">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@string/menu_export_report"
+                            android:src="@drawable/ic_export_report"
+                            app:tint="@color/icon_tint_guide" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/menu_export_report"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/menu_export_report_desc"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="67dp"
+                    android:background="@color/divider_gray" />
+
+                <!-- 3. Pengaturan Loket & Panggilan Suara -->
                 <LinearLayout
                     android:id="@+id/rowAdminTtsSettings"
                     android:layout_width="match_parent"
@@ -251,7 +315,7 @@
                     android:layout_marginStart="67dp"
                     android:background="@color/divider_gray" />
 
-                <!-- 3. Cara Penggunaan Aplikasi -->
+                <!-- 4. Cara Penggunaan Aplikasi -->
                 <LinearLayout
                     android:id="@+id/rowAdminGuide"
                     android:layout_width="match_parent"
@@ -315,7 +379,7 @@
                     android:layout_marginStart="67dp"
                     android:background="@color/divider_gray" />
 
-                <!-- 4. Tentang Aplikasi -->
+                <!-- 5. Tentang Aplikasi -->
                 <LinearLayout
                     android:id="@+id/rowAdminAbout"
                     android:layout_width="match_parent"
