@@ -7,6 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -16,23 +18,39 @@ import com.example.queueless.ui.mahasiswa.MahasiswaMainActivity
 
 object NotificationHelper {
 
+    // ID channel baru agar Android tidak memakai cache channel lama yang berstatus Silent
+    private const val CALL_CHANNEL_ID = "queueless_call_urgent_v2"
+
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelId = context.getString(R.string.notif_channel_id)
+            val manager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+            // Hapus channel lama agar tidak menumpuk di pengaturan notifikasi HP
+            val oldChannelId = context.getString(R.string.notif_channel_id)
+            manager.deleteNotificationChannel(oldChannelId)
+
             val channelName = context.getString(R.string.notif_channel_name)
             val channelDesc = context.getString(R.string.notif_channel_desc)
+            val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val audioAttributes = AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .build()
 
             val channel = NotificationChannel(
-                channelId,
+                CALL_CHANNEL_ID,
                 channelName,
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = channelDesc
+                enableLights(true)
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 400, 200, 400)
+                setSound(soundUri, audioAttributes)
+                lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
             }
 
-            val manager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             manager.createNotificationChannel(channel)
         }
     }
@@ -62,19 +80,32 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val channelId = context.getString(R.string.notif_channel_id)
-        val notification = NotificationCompat.Builder(context, channelId)
+        val soundEnabled = SettingsHelper.isMhsNotifSoundEnabled(context)
+        val vibrateEnabled = SettingsHelper.isMhsNotifVibrateEnabled(context)
+        val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+
+        val builder = NotificationCompat.Builder(context, CALL_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_ticket)
             .setContentTitle(context.getString(R.string.notif_called_title))
             .setContentText(
                 context.getString(R.string.notif_called_body, nomorAntrean, namaLayanan)
             )
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .build()
 
-        NotificationManagerCompat.from(context).notify(nomorAntrean.hashCode(), notification)
+        if (soundEnabled) {
+            builder.setSound(soundUri)
+        } else {
+            builder.setSilent(true)
+        }
+
+        if (vibrateEnabled) {
+            builder.setVibrate(longArrayOf(0, 400, 200, 400))
+        }
+
+        NotificationManagerCompat.from(context).notify(nomorAntrean.hashCode(), builder.build())
     }
 }
