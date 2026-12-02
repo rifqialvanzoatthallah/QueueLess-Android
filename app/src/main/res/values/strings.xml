@@ -198,23 +198,23 @@
     <string name="section_settings_menu">Menu Pengaturan &amp; Riwayat</string>
 
     <string name="menu_queue_history">Riwayat Antrean</string>
-    <string name="menu_queue_history_desc_admin">Lihat daftar antrean yang selesai dilayani hari ini</string>
-    <string name="menu_queue_history_desc_mhs">Lihat riwayat pengambilan nomor antrean Anda</string>
+    <string name="menu_queue_history_desc_admin">Log antrean yang telah dilayani hari ini</string>
+    <string name="menu_queue_history_desc_mhs">Daftar antrean yang pernah diambil</string>
     <string name="badge_history_count">%1$d riwayat</string>
 
     <string name="menu_admin_tts_settings">Pengaturan Loket &amp; Suara</string>
-    <string name="menu_admin_tts_settings_desc">Atur panggilan suara (TTS), nomor loket, &amp; kecepatan</string>
+    <string name="menu_admin_tts_settings_desc">Nomor loket, suara panggilan, dan foto profil</string>
 
     <string name="menu_mhs_notif_settings">Preferensi Notifikasi &amp; Profil</string>
-    <string name="menu_mhs_notif_settings_desc">Atur foto profil, getaran panggilan, &amp; izin sistem</string>
+    <string name="menu_mhs_notif_settings_desc">Foto profil, getaran, dan izin notifikasi</string>
 
     <string name="menu_app_guide">Cara Penggunaan Aplikasi</string>
-    <string name="menu_app_guide_desc">Panduan langkah demi langkah menggunakan QueueLess</string>
+    <string name="menu_app_guide_desc">Alur pengambilan dan verifikasi antrean</string>
 
     <string name="menu_about_app">Tentang Aplikasi</string>
-    <string name="menu_about_app_desc">Informasi versi v1.0 &amp; sistem layanan kampus</string>
+    <string name="menu_about_app_desc">Versi aplikasi dan informasi sistem</string>
 
-    <!-- Panduan Mahasiswa -->
+    <!-- Panduan Mahasiswa (Lama & Baru) -->
     <string name="guide_mhs_title">Cara Penggunaan (Mahasiswa)</string>
     <string name="guide_mhs_subtitle">Ikuti 4 langkah mudah berikut untuk mengambil dan memantau antrean layanan kampus:</string>
     <string name="guide_mhs_step1_title">1. Pilih Layanan Kampus</string>
@@ -226,9 +226,20 @@
     <string name="guide_mhs_step4_title">4. Menuju Loket Saat Dipanggil</string>
     <string name="guide_mhs_step4_desc">Saat notifikasi panggilan muncul, segera menuju loket pelayanan dan tunjukkan kode QR pada layar kepada petugas.</string>
 
-    <!-- Panduan Admin -->
-    <string name="guide_admin_title">Cara Penggunaan (Petugas Loket)</string>
-    <string name="guide_admin_subtitle">Panduan pengelolaan layanan dan pemanggilan antrean harian untuk Administrator:</string>
+    <string name="guide_student_title">Panduan Penggunaan</string>
+    <string name="guide_student_subtitle">Alur layanan antrean akademik untuk mahasiswa</string>
+    <string name="guide_student_s1_title">Pilih Layanan</string>
+    <string name="guide_student_s1_desc">Buka tab Layanan dan ketuk jenis layanan akademik untuk melihat syarat berkas.</string>
+    <string name="guide_student_s2_title">Ambil Nomor Antrean</string>
+    <string name="guide_student_s2_desc">Pastikan kuota harian tersedia, lalu tekan Ambil Nomor Antrean untuk mendapatkan tiket.</string>
+    <string name="guide_student_s3_title">Pantau Giliran &amp; Tiket QR</string>
+    <string name="guide_student_s3_desc">Cek estimasi waktu tunggu dan kode QR tiket secara real-time di tab Antrean Saya.</string>
+    <string name="guide_student_s4_title">Verifikasi di Loket</string>
+    <string name="guide_student_s4_desc">Datang ke loket saat nomor dipanggil dan tunjukkan kode QR tiket kepada petugas.</string>
+
+    <!-- Panduan Admin (Lama & Baru) -->
+    <string name="guide_admin_title">Panduan Petugas Loket</string>
+    <string name="guide_admin_subtitle">Alur pengelolaan layanan dan verifikasi tiket harian</string>
     <string name="guide_admin_step1_title">1. Kelola Jenis Layanan</string>
     <string name="guide_admin_step1_desc">Buka tab Kelola Layanan untuk menambah, mengubah, menutup sementara, atau menghapus layanan akademik beserta kuota hariannya.</string>
     <string name="guide_admin_step2_title">2. Panggil Antrean Berikutnya</string>
@@ -238,7 +249,27 @@
     <string name="guide_admin_step4_title">4. Atur Nomor Loket &amp; Suara</string>
     <string name="guide_admin_step4_desc">Gunakan menu Pengaturan Loket &amp; Suara untuk menyesuaikan nama loket tujuan dan kecepatan pelafalan suara pengumuman.</string>
 
+    <string name="guide_admin_s1_title">Atur Jenis Layanan</string>
+    <string name="guide_admin_s1_desc">Kelola daftar layanan akademik, kuota harian, dan status buka/tutup di tab Kelola Layanan.</string>
+    <string name="guide_admin_s2_title">Panggil Antrean</string>
+    <string name="guide_admin_s2_desc">Tekan Panggil Berikutnya pada tab Antrean Aktif untuk memanggil nomor via suara dan notifikasi.</string>
+    <string name="guide_admin_s3_title">Verifikasi Tiket &amp; Selesai</string>
+    <string name="guide_admin_s3_desc">Tekan Selesai Layani atau Pindai QR untuk mencocokkan tiket mahasiswa sebelum mengakhiri layanan.</string>
+    <string name="guide_admin_s4_title">Sesuaikan Loket &amp; Suara</string>
+    <string name="guide_admin_s4_desc">Atur nomor loket serta kecepatan pelafalan suara pada menu Pengaturan Loket &amp; Suara.</string>
+
     <string name="btn_understand">Mengerti</string>
+
+    <!-- BottomSheet Tentang Aplikasi -->
+    <string name="about_version_badge">Versi 1.0</string>
+    <string name="about_tagline">Sistem Antrean Layanan Akademik Digital</string>
+    <string name="about_description_clean">Aplikasi manajemen antrean kampus real-time dengan tiket QR Code dinamis, notifikasi panggilan langsung, dan pengumuman suara otomatis.</string>
+    <string name="about_label_institution">Institusi</string>
+    <string name="about_value_institution">Universitas Malikussaleh</string>
+    <string name="about_label_scope">Unit Layanan</string>
+    <string name="about_value_scope">Administrasi Akademik</string>
+    <string name="about_label_sync">Sinkronisasi</string>
+    <string name="about_value_sync">Cloud Real-time &amp; QR</string>
 
     <!-- Statistik Harian & Panggil Ulang Admin -->
     <string name="stat_total_today">Total Antrean</string>
@@ -275,7 +306,6 @@
     <string name="dialog_qr_call_title">Antrean Urutan Berikutnya</string>
     <string name="dialog_qr_call_msg">Nomor %1$s (%2$s) berada di urutan terdepan dan belum dipanggil. Panggil ke loket sekarang?</string>
     <string name="btn_yes_call_now">Panggil Sekarang</string>
-
 
     <!-- Konfirmasi Tombol Selesai Layani -->
     <string name="dialog_finish_confirm_title">Selesaikan Layanan Antrean</string>

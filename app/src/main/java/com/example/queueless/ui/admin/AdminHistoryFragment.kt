@@ -12,8 +12,9 @@ import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.queueless.R
 import com.example.queueless.adapter.QueueAdapter
+import com.example.queueless.databinding.DialogAboutSheetBinding
 import com.example.queueless.databinding.DialogAdminSettingsBinding
-import com.example.queueless.databinding.DialogAppGuideBinding
+import com.example.queueless.databinding.DialogGuideSheetBinding
 import com.example.queueless.databinding.DialogHistorySheetBinding
 import com.example.queueless.databinding.FragmentAdminHistoryBinding
 import com.example.queueless.ui.auth.LoginActivity
@@ -65,7 +66,7 @@ class AdminHistoryFragment : Fragment() {
         binding.rowAdminHistory.setOnClickListener { showAdminHistorySheet() }
         binding.rowAdminTtsSettings.setOnClickListener { showAdminSettingsSheet() }
         binding.rowAdminGuide.setOnClickListener { showAdminGuideSheet() }
-        binding.rowAdminAbout.setOnClickListener { showAboutDialog() }
+        binding.rowAdminAbout.setOnClickListener { showAboutBottomSheet() }
         binding.btnAdminLogout.setOnClickListener { confirmLogout() }
 
         observeViewModel()
@@ -98,6 +99,7 @@ class AdminHistoryFragment : Fragment() {
     }
 
     private fun showAdminHistorySheet() {
+        currentSheet?.dismiss()
         val ctx = requireContext()
         val sheetDialog = BottomSheetDialog(ctx)
         currentSheet = sheetDialog
@@ -142,37 +144,42 @@ class AdminHistoryFragment : Fragment() {
     }
 
     private fun showAdminGuideSheet() {
-        val ctx = requireContext()
-        val sheetDialog = BottomSheetDialog(ctx)
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
         currentSheet = sheetDialog
-        val guideBinding = DialogAppGuideBinding.inflate(layoutInflater)
+        val guideBinding = DialogGuideSheetBinding.inflate(layoutInflater)
         sheetDialog.setContentView(guideBinding.root)
         applyTransparentSheetContainer(sheetDialog)
 
         guideBinding.tvGuideTitle.text = getString(R.string.guide_admin_title)
         guideBinding.tvGuideSubtitle.text = getString(R.string.guide_admin_subtitle)
-        guideBinding.tvGuideStep1Title.text = getString(R.string.guide_admin_step1_title)
-        guideBinding.tvGuideStep1Desc.text = getString(R.string.guide_admin_step1_desc)
-        guideBinding.tvGuideStep2Title.text = getString(R.string.guide_admin_step2_title)
-        guideBinding.tvGuideStep2Desc.text = getString(R.string.guide_admin_step2_desc)
-        guideBinding.tvGuideStep3Title.text = getString(R.string.guide_admin_step3_title)
-        guideBinding.tvGuideStep3Desc.text = getString(R.string.guide_admin_step3_desc)
-        guideBinding.tvGuideStep4Title.text = getString(R.string.guide_admin_step4_title)
-        guideBinding.tvGuideStep4Desc.text = getString(R.string.guide_admin_step4_desc)
+        guideBinding.tvStep1Title.text = getString(R.string.guide_admin_s1_title)
+        guideBinding.tvStep1Desc.text = getString(R.string.guide_admin_s1_desc)
+        guideBinding.tvStep2Title.text = getString(R.string.guide_admin_s2_title)
+        guideBinding.tvStep2Desc.text = getString(R.string.guide_admin_s2_desc)
+        guideBinding.tvStep3Title.text = getString(R.string.guide_admin_s3_title)
+        guideBinding.tvStep3Desc.text = getString(R.string.guide_admin_s3_desc)
+        guideBinding.tvStep4Title.text = getString(R.string.guide_admin_s4_title)
+        guideBinding.tvStep4Desc.text = getString(R.string.guide_admin_s4_desc)
 
-        guideBinding.btnCloseGuide.setOnClickListener { sheetDialog.dismiss() }
+        guideBinding.btnCloseGuideSheet.setOnClickListener { sheetDialog.dismiss() }
         sheetDialog.show()
     }
 
-    private fun showAboutDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle(getString(R.string.about_app_title))
-            .setMessage(getString(R.string.about_app_message))
-            .setPositiveButton(getString(R.string.btn_close), null)
-            .show()
+    private fun showAboutBottomSheet() {
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val aboutBinding = DialogAboutSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(aboutBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        aboutBinding.btnCloseAboutSheet.setOnClickListener { sheetDialog.dismiss() }
+        sheetDialog.show()
     }
 
     private fun showAdminSettingsSheet() {
+        currentSheet?.dismiss()
         val ctx = requireContext()
         val sheetDialog = BottomSheetDialog(ctx)
         currentSheet = sheetDialog

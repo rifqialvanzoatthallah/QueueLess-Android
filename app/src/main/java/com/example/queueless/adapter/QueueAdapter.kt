@@ -10,8 +10,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.queueless.R
 import com.example.queueless.databinding.ItemQueueBinding
 import com.example.queueless.model.Queue
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-class QueueAdapter : ListAdapter<Queue, QueueAdapter.QueueViewHolder>(DIFF_CALLBACK) {
+class QueueAdapter(
+    private val isPersonalHistory: Boolean = false
+) : ListAdapter<Queue, QueueAdapter.QueueViewHolder>(DIFF_CALLBACK) {
 
     inner class QueueViewHolder(private val binding: ItemQueueBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -20,11 +24,21 @@ class QueueAdapter : ListAdapter<Queue, QueueAdapter.QueueViewHolder>(DIFF_CALLB
             val ctx = binding.root.context
             binding.tvQueueNumber.text = queue.nomorAntrean
             binding.tvQueueServiceName.text = queue.namaLayanan
-            binding.tvQueueStudentInfo.text = ctx.getString(
-                R.string.label_student_queue_info,
-                queue.namaMahasiswa,
-                queue.nimMahasiswa
-            )
+
+            if (isPersonalHistory) {
+                val timeText = queue.waktuAmbil?.toDate()?.let { date ->
+                    SimpleDateFormat("dd MMM yyyy • HH:mm", Locale.forLanguageTag("id-ID"))
+                        .format(date)
+                } ?: queue.tanggal
+                binding.tvQueueStudentInfo.text = timeText
+            } else {
+                binding.tvQueueStudentInfo.text = ctx.getString(
+                    R.string.label_student_queue_info,
+                    queue.namaMahasiswa,
+                    queue.nimMahasiswa
+                )
+            }
+
             binding.tvQueueStatus.text = queue.status
 
             val (textColor, bgColor) = when (queue.status) {
