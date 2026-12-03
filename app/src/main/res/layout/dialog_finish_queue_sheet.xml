@@ -99,7 +99,7 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Tombol Utama -->
+    <!-- Tombol Utama (tanpa app:icon bawaan, diatur dinamis di Kotlin) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnPrimarySheetAction"
         android:layout_width="match_parent"
@@ -107,18 +107,17 @@
         android:layout_marginTop="18dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"
-        android:text="@string/btn_verify_qr_primary"
+        android:text="@string/btn_yes_finish_queue"
         android:textColor="@color/text_white"
         android:textSize="14sp"
         android:textStyle="bold"
         app:backgroundTint="@color/primary_blue"
         app:cornerRadius="14dp"
-        app:icon="@drawable/ic_qr_code_scan"
         app:iconGravity="textStart"
         app:iconPadding="8dp"
         app:iconTint="@color/text_white" />
 
-    <!-- Tombol Sekunder (Selesai Manual) -->
+    <!-- Tombol Sekunder -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSecondarySheetAction"
         style="@style/Widget.Material3.Button.OutlinedButton"

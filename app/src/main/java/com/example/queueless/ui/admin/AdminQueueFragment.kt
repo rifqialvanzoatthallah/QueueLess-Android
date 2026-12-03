@@ -136,6 +136,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
+        sheetBinding.btnPrimarySheetAction.setIconResource(R.drawable.ic_qr_code_scan)
         sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_scan_qr_arrival_primary)
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
