@@ -13,6 +13,7 @@ import com.example.queueless.model.User
 import com.example.queueless.ui.admin.AdminMainActivity
 import com.example.queueless.ui.mahasiswa.MahasiswaMainActivity
 import com.example.queueless.utils.applyStatusBarTopMargin
+import com.example.queueless.utils.observeNetworkConnection
 import com.example.queueless.viewmodel.AuthViewModel
 import com.google.android.material.snackbar.Snackbar
 
@@ -28,6 +29,7 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.ivLogo.applyStatusBarTopMargin(extraDp = 20)
+        observeNetworkConnection(rootView = binding.root)
 
         setupObservers()
         setupListeners()

@@ -22,6 +22,7 @@ import com.example.queueless.databinding.ActivityMahasiswaMainBinding
 import com.example.queueless.utils.NotificationHelper
 import com.example.queueless.utils.SettingsHelper
 import com.example.queueless.utils.applyStatusBarTopPadding
+import com.example.queueless.utils.observeNetworkConnection
 import com.example.queueless.viewmodel.MahasiswaViewModel
 import com.google.android.material.snackbar.Snackbar
 
@@ -51,6 +52,10 @@ class MahasiswaMainActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         binding.headerMahasiswa.applyStatusBarTopPadding()
         applyBottomNavInsets()
+        observeNetworkConnection(
+            rootView = binding.root,
+            anchorView = binding.bottomNavMahasiswa
+        )
         NotificationHelper.createNotificationChannel(this)
         checkNotificationPermission()
 

@@ -11,6 +11,7 @@ import com.example.queueless.R
 import com.example.queueless.databinding.ActivityFormServiceBinding
 import com.example.queueless.model.Service
 import com.example.queueless.utils.applyStatusBarTopPadding
+import com.example.queueless.utils.observeNetworkConnection
 import com.example.queueless.viewmodel.AdminViewModel
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
@@ -32,6 +33,7 @@ class FormServiceActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.headerForm.applyStatusBarTopPadding()
         applyKeyboardInsets()
+        observeNetworkConnection(rootView = binding.root)
 
         loadIntentData()
         setupObservers()

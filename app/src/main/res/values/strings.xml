@@ -25,6 +25,8 @@
     <string name="err_login_failed">Login gagal: Periksa kembali email dan kata sandi Anda</string>
     <string name="err_register_failed">Registrasi gagal: %1$s</string>
     <string name="err_network">Koneksi internet terputus. Periksa jaringan Anda.</string>
+    <string name="msg_network_restored">Koneksi internet kembali terhubung.</string>
+    <string name="btn_dismiss">Tutup</string>
     <string name="err_user_data_not_found">Data profil pengguna tidak ditemukan di database.</string>
     <string name="err_number_invalid">Masukkan angka lebih dari 0</string>
     <string name="err_general">Terjadi kesalahan: %1$s</string>

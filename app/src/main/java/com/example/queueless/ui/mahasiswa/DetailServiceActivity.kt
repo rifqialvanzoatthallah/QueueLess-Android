@@ -12,6 +12,7 @@ import com.example.queueless.R
 import com.example.queueless.databinding.ActivityDetailServiceBinding
 import com.example.queueless.model.Service
 import com.example.queueless.utils.applyStatusBarTopPadding
+import com.example.queueless.utils.observeNetworkConnection
 import com.example.queueless.viewmodel.MahasiswaViewModel
 import com.google.android.material.snackbar.Snackbar
 
@@ -28,6 +29,7 @@ class DetailServiceActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.headerDetailService.applyStatusBarTopPadding()
+        observeNetworkConnection(rootView = binding.root)
 
         currentService = Service(
             id = intent.getStringExtra(EXTRA_ID).orEmpty(),

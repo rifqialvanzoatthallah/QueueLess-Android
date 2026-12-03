@@ -9,6 +9,7 @@ import com.example.queueless.R
 import com.example.queueless.databinding.ActivityAdminMainBinding
 import com.example.queueless.utils.VoiceAnnouncer
 import com.example.queueless.utils.applyStatusBarTopPadding
+import com.example.queueless.utils.observeNetworkConnection
 import com.example.queueless.viewmodel.AdminViewModel
 import com.google.android.material.snackbar.Snackbar
 
@@ -25,6 +26,10 @@ class AdminMainActivity : AppCompatActivity() {
 
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         binding.headerAdmin.applyStatusBarTopPadding()
+        observeNetworkConnection(
+            rootView = binding.root,
+            anchorView = binding.bottomNavAdmin
+        )
 
         voiceAnnouncer = VoiceAnnouncer(this)
 
