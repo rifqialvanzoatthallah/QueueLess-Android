@@ -152,6 +152,9 @@
     <!-- Label Tiket QR Code -->
     <string name="cd_qr_ticket">Kode QR Tiket Antrean</string>
     <string name="label_qr_hint">Tunjukkan kode QR ini ke petugas loket saat giliran dipanggil</string>
+    <string name="btn_download_qr">Simpan Tiket QR ke Galeri</string>
+    <string name="msg_qr_saved_gallery">Tiket QR Code berhasil disimpan ke galeri perangkat</string>
+    <string name="msg_qr_save_failed">Gagal menyimpan tiket QR Code ke galeri</string>
 
     <!-- Label Peningkatan Visual, Avatar & Hero Banner -->
     <string name="cd_profile_avatar">Foto Profil Pengguna</string>

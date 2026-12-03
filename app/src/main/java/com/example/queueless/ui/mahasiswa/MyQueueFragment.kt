@@ -1,7 +1,14 @@
 package com.example.queueless.ui.mahasiswa
 
+import android.content.ContentValues
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,12 +20,14 @@ import com.example.queueless.R
 import com.example.queueless.databinding.FragmentMyQueueBinding
 import com.example.queueless.utils.QrCodeHelper
 import com.example.queueless.viewmodel.MahasiswaViewModel
+import com.google.android.material.snackbar.Snackbar
 
 class MyQueueFragment : Fragment() {
 
     private var _binding: FragmentMyQueueBinding? = null
     private val binding get() = _binding!!
     private val viewModel: MahasiswaViewModel by activityViewModels()
+    private var currentQrBitmap: Bitmap? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -30,6 +39,7 @@ class MyQueueFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.btnDownloadMyQr.setOnClickListener { saveQrTicketToGallery() }
         binding.btnCancelMyQueue.setOnClickListener { confirmCancelQueue() }
         observeViewModel()
     }
@@ -37,6 +47,7 @@ class MyQueueFragment : Fragment() {
     private fun observeViewModel() {
         viewModel.activeQueue.observe(viewLifecycleOwner) { queue ->
             if (queue == null) {
+                currentQrBitmap = null
                 binding.layoutEmptyMyQueue.visibility = View.VISIBLE
                 binding.layoutActiveQueueCard.visibility = View.GONE
             } else {
@@ -51,6 +62,7 @@ class MyQueueFragment : Fragment() {
                 val qrPayload =
                     "QUEUELESS|${queue.id}|${queue.nomorAntrean}|${queue.nimMahasiswa}|${queue.tanggal}"
                 val qrBitmap = QrCodeHelper.generateQrCode(qrPayload, 512)
+                currentQrBitmap = qrBitmap
                 binding.ivMyQueueQrCode.setImageBitmap(qrBitmap)
 
                 val ctx = requireContext()
@@ -123,6 +135,73 @@ class MyQueueFragment : Fragment() {
         }
     }
 
+    private fun saveQrTicketToGallery() {
+        val rawBitmap = currentQrBitmap ?: return
+        val queueNumber = viewModel.activeQueue.value?.nomorAntrean ?: "Tiket"
+        val exportBitmap = addWhiteQuietZone(rawBitmap, 40)
+
+        try {
+            val resolver = requireContext().contentResolver
+            val fileName = "QueueLess_${queueNumber}_${System.currentTimeMillis()}.png"
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(
+                        MediaStore.Images.Media.RELATIVE_PATH,
+                        "${Environment.DIRECTORY_PICTURES}/QueueLess"
+                    )
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: throw IllegalStateException("Gagal membuat entri MediaStore")
+
+                resolver.openOutputStream(uri)?.use { stream ->
+                    exportBitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                } ?: throw IllegalStateException("Gagal membuka OutputStream")
+
+                values.clear()
+                values.put(MediaStore.Images.Media.IS_PENDING, 0)
+                resolver.update(uri, values, null, null)
+            } else {
+                @Suppress("DEPRECATION")
+                val savedUrl = MediaStore.Images.Media.insertImage(
+                    resolver,
+                    exportBitmap,
+                    fileName,
+                    "Tiket QR Code Antrean QueueLess ($queueNumber)"
+                )
+                if (savedUrl.isNullOrBlank()) {
+                    throw IllegalStateException("Gagal menyimpan gambar ke MediaStore")
+                }
+            }
+
+            Snackbar.make(
+                binding.root,
+                getString(R.string.msg_qr_saved_gallery),
+                Snackbar.LENGTH_LONG
+            ).show()
+        } catch (_: Exception) {
+            Snackbar.make(
+                binding.root,
+                getString(R.string.msg_qr_save_failed),
+                Snackbar.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    private fun addWhiteQuietZone(source: Bitmap, paddingPx: Int): Bitmap {
+        val width = source.width + paddingPx * 2
+        val height = source.height + paddingPx * 2
+        val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result)
+        canvas.drawColor(Color.WHITE)
+        canvas.drawBitmap(source, paddingPx.toFloat(), paddingPx.toFloat(), null)
+        return result
+    }
+
     private fun confirmCancelQueue() {
         val nomor = viewModel.activeQueue.value?.nomorAntrean ?: return
         AlertDialog.Builder(requireContext())
@@ -136,6 +215,7 @@ class MyQueueFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        currentQrBitmap = null
         super.onDestroyView()
         _binding = null
     }
