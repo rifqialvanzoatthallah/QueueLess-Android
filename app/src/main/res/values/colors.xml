@@ -32,7 +32,8 @@
     <color name="status_cancelled">#475569</color>
     <color name="status_cancelled_bg">#F1F5F9</color>
 
-    <!-- Warna Error -->
+    <!-- Warna Sukses & Error -->
+    <color name="success_green">#15803D</color>
     <color name="error_red">#DC2626</color>
     <color name="error_red_bg">#FEE2E2</color>
 

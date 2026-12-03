@@ -67,7 +67,7 @@ fun AppCompatActivity.observeNetworkConnection(
                     setBackgroundTint(
                         ContextCompat.getColor(
                             this@observeNetworkConnection,
-                            R.color.secondary_teal
+                            R.color.success_green
                         )
                     )
                     setTextColor(
