@@ -104,7 +104,14 @@ class MyQueueFragment : Fragment() {
         }
 
         viewModel.currentlyServingNumber.observe(viewLifecycleOwner) { serving ->
-            binding.tvNowServingValue.text = serving
+            val cleanServing = serving?.trim().orEmpty()
+            if (cleanServing.isEmpty() || cleanServing == "-") {
+                binding.tvNowServingValue.text = getString(R.string.label_now_serving_none)
+                binding.tvNowServingValue.textSize = 14f
+            } else {
+                binding.tvNowServingValue.text = cleanServing
+                binding.tvNowServingValue.textSize = 18f
+            }
         }
 
         viewModel.queuesAheadCount.observe(viewLifecycleOwner) { ahead ->

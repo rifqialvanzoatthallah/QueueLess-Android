@@ -79,7 +79,8 @@
     <string name="btn_take_queue">Ambil Nomor Antrean</string>
     <string name="btn_cancel_queue">Batalkan Antrean</string>
     <string name="label_your_queue_num">Nomor Antrean Anda</string>
-    <string name="label_now_serving_num">Sedang Dilayani</string>
+    <string name="label_now_serving_num">Antrean di Loket</string>
+    <string name="label_now_serving_none">Belum ada</string>
     <string name="label_queues_ahead">Sisa Antrean di Depan: %1$d orang</string>
     <string name="label_est_wait">Perkiraan Waktu Tunggu: ±%1$d menit</string>
     <string name="label_your_turn">Giliran Anda! Silakan menuju loket pelayanan.</string>

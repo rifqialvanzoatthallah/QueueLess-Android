@@ -172,6 +172,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
+        sheetBinding.btnPrimarySheetAction.icon = null
         sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_skip_requeue)
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
@@ -207,6 +208,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
+        sheetBinding.btnPrimarySheetAction.icon = null
         sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_yes_finish_queue)
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
@@ -294,6 +296,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
+        sheetBinding.btnPrimarySheetAction.icon = null
         sheetBinding.btnPrimarySheetAction.text = if (isConfirmingArrival) {
             getString(R.string.btn_yes_start_serving)
         } else {
