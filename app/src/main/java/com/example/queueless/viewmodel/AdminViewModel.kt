@@ -25,7 +25,6 @@ class AdminViewModel : ViewModel() {
     private val _filteredServices = MutableLiveData<List<Service>>(emptyList())
     val filteredServices: LiveData<List<Service>> = _filteredServices
 
-    // Menampung antrean aktif di loket (baik berstatus "Dipanggil" maupun "Dilayani")
     private val _currentlyServing = MutableLiveData<Queue?>(null)
     val currentlyServing: LiveData<Queue?> = _currentlyServing
 
@@ -35,7 +34,6 @@ class AdminViewModel : ViewModel() {
     private val _historyQueues = MutableLiveData<List<Queue>>(emptyList())
     val historyQueues: LiveData<List<Queue>> = _historyQueues
 
-    // Triple(Total Hari Ini, Menunggu, Selesai)
     private val _dailyStats = MutableLiveData(Triple(0, 0, 0))
     val dailyStats: LiveData<Triple<Int, Int, Int>> = _dailyStats
 
@@ -45,7 +43,6 @@ class AdminViewModel : ViewModel() {
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
-    // Pair(Queue terdeteksi, true jika konfirmasi hadir -> Dilayani / false jika selesai -> Selesai)
     private val _qrConfirmEvent = MutableLiveData<Pair<Queue, Boolean>?>()
     val qrConfirmEvent: LiveData<Pair<Queue, Boolean>?> = _qrConfirmEvent
 
@@ -271,11 +268,9 @@ class AdminViewModel : ViewModel() {
 
                 when (queue.status) {
                     "Dilayani" -> {
-                        // Tahap akhir: sudah dilayani di loket -> selesaikan antrean
-                        _qrConfirmEvent.value = Pair(queue, false)
+                        _toastEvent.value = Pair("QR_ALREADY_SERVING", queue.nomorAntrean)
                     }
                     "Dipanggil" -> {
-                        // Mahasiswa baru tiba di loket -> konfirmasi hadir & mulai layani
                         _qrConfirmEvent.value = Pair(queue, true)
                     }
                     "Menunggu" -> {

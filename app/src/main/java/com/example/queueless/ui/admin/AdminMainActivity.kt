@@ -105,6 +105,7 @@ class AdminMainActivity : AppCompatActivity() {
                 "QR_INVALID" -> getString(R.string.msg_qr_invalid)
                 "QR_EXPIRED" -> getString(R.string.msg_qr_expired, param.orEmpty())
                 "QR_NOT_CALLED_YET" -> getString(R.string.msg_qr_not_called_yet, param.orEmpty())
+                "QR_ALREADY_SERVING" -> getString(R.string.msg_qr_already_serving, param.orEmpty())
                 "QR_ALREADY_DONE" -> getString(R.string.msg_qr_already_done)
                 "QR_MISMATCH_SERVING" -> getString(R.string.msg_qr_mismatch_serving, param.orEmpty())
                 "QR_VERIFIED" -> getString(R.string.msg_qr_verified, param.orEmpty())

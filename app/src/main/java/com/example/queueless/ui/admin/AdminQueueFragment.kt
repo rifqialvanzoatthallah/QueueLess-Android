@@ -95,7 +95,7 @@ class AdminQueueFragment : Fragment() {
             if (current == null) {
                 viewModel.callNextQueue()
             } else if (current.status == "Dipanggil") {
-                viewModel.startServingCurrentQueue()
+                showStartServingConfirmationDialog(current)
             }
         }
 
@@ -119,6 +119,41 @@ class AdminQueueFragment : Fragment() {
             sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 ?.setBackgroundResource(android.R.color.transparent)
         }
+    }
+
+    private fun showStartServingConfirmationDialog(queue: Queue) {
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val sheetBinding = DialogFinishQueueSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        sheetBinding.tvSheetFinishTitle.text = getString(R.string.dialog_start_serving_title)
+        sheetBinding.tvSheetFinishSubtitle.text = getString(R.string.subtitle_start_serving_confirm)
+        sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
+        sheetBinding.tvSheetStudentName.text = queue.namaMahasiswa
+        sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
+        sheetBinding.tvSheetServiceName.text = queue.namaLayanan
+
+        sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_scan_qr_arrival_primary)
+        sheetBinding.btnPrimarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            showScanOptionsDialog()
+        }
+
+        sheetBinding.btnSecondarySheetAction.visibility = View.VISIBLE
+        sheetBinding.btnSecondarySheetAction.text = getString(R.string.btn_start_serving_manual)
+        sheetBinding.btnSecondarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            viewModel.startServingCurrentQueue()
+        }
+
+        sheetBinding.btnCancelFinishSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
     }
 
     private fun showSkipQueueDialog(queue: Queue) {
@@ -165,24 +200,19 @@ class AdminQueueFragment : Fragment() {
         applyTransparentSheetContainer(sheetDialog)
 
         sheetBinding.tvSheetFinishTitle.text = getString(R.string.dialog_finish_confirm_title)
-        sheetBinding.tvSheetFinishSubtitle.text = getString(R.string.subtitle_finish_confirm)
+        sheetBinding.tvSheetFinishSubtitle.text = getString(R.string.subtitle_finish_direct)
         sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
         sheetBinding.tvSheetStudentName.text = queue.namaMahasiswa
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
-        sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_verify_qr_primary)
+        sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_yes_finish_queue)
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
-            sheetDialog.dismiss()
-            showScanOptionsDialog()
-        }
-
-        sheetBinding.btnSecondarySheetAction.visibility = View.VISIBLE
-        sheetBinding.btnSecondarySheetAction.text = getString(R.string.btn_finish_manual_secondary)
-        sheetBinding.btnSecondarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
             viewModel.finishCurrentQueue()
         }
+
+        sheetBinding.btnSecondarySheetAction.visibility = View.GONE
 
         sheetBinding.btnCancelFinishSheet.setOnClickListener {
             sheetDialog.dismiss()
@@ -255,7 +285,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetFinishSubtitle.text = if (isConfirmingArrival) {
             getString(R.string.dialog_qr_arrival_msg, queue.nomorAntrean, queue.namaMahasiswa)
         } else {
-            getString(R.string.subtitle_finish_confirm)
+            getString(R.string.subtitle_finish_direct)
         }
 
         sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
@@ -266,7 +296,7 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.btnPrimarySheetAction.text = if (isConfirmingArrival) {
             getString(R.string.btn_yes_start_serving)
         } else {
-            getString(R.string.btn_yes_verify_finish)
+            getString(R.string.btn_yes_finish_queue)
         }
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
@@ -334,6 +364,9 @@ class AdminQueueFragment : Fragment() {
 
                     binding.btnRecallQueue.isEnabled = false
                     binding.btnRecallQueue.alpha = 0.5f
+
+                    binding.btnScanQr.isEnabled = true
+                    binding.btnScanQr.alpha = 1.0f
                     binding.btnScanQr.text = getString(R.string.btn_scan_qr)
                 }
 
@@ -363,11 +396,13 @@ class AdminQueueFragment : Fragment() {
 
                     binding.btnRecallQueue.isEnabled = true
                     binding.btnRecallQueue.alpha = 1.0f
+
+                    binding.btnScanQr.isEnabled = true
+                    binding.btnScanQr.alpha = 1.0f
                     binding.btnScanQr.text = getString(R.string.btn_scan_qr_arrival)
                 }
 
                 else -> {
-                    // Status == "Dilayani"
                     binding.tvServingStatusHeader.text =
                         getString(R.string.label_currently_serving_active)
                     binding.tvServingNumber.text = queue.nomorAntrean
@@ -394,7 +429,10 @@ class AdminQueueFragment : Fragment() {
 
                     binding.btnRecallQueue.isEnabled = false
                     binding.btnRecallQueue.alpha = 0.5f
-                    binding.btnScanQr.text = getString(R.string.btn_scan_qr_finish)
+
+                    binding.btnScanQr.isEnabled = false
+                    binding.btnScanQr.alpha = 0.5f
+                    binding.btnScanQr.text = getString(R.string.btn_scan_qr)
                 }
             }
         }
