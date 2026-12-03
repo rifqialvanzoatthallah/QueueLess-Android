@@ -59,12 +59,21 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <!-- Garis pemisah halus di atas Bottom Navigation -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/border_subtle" />
+
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavAdmin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/surface_white"
-        app:elevation="8dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="6dp"
+        app:elevation="0dp"
         app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_admin_bottom" />
 </LinearLayout>

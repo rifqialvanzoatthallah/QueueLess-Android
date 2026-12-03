@@ -3,7 +3,10 @@ package com.example.queueless.ui.admin
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.queueless.R
 import com.example.queueless.databinding.ActivityAdminMainBinding
@@ -26,6 +29,7 @@ class AdminMainActivity : AppCompatActivity() {
 
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         binding.headerAdmin.applyStatusBarTopPadding()
+        applyBottomNavInsets()
         observeNetworkConnection(
             rootView = binding.root,
             anchorView = binding.bottomNavAdmin
@@ -40,6 +44,17 @@ class AdminMainActivity : AppCompatActivity() {
             loadFragment(AdminQueueFragment(), getString(R.string.title_admin_queue))
         } else {
             restoreToolbarTitle(binding.bottomNavAdmin.selectedItemId)
+        }
+    }
+
+    private fun applyBottomNavInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavAdmin) { view, insets ->
+            val navBarInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.updatePadding(
+                top = 4,
+                bottom = navBarInsets.bottom.coerceAtLeast(6)
+            )
+            insets
         }
     }
 
