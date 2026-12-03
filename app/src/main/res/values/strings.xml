@@ -361,4 +361,8 @@
     <string name="option_export_csv_title">Spreadsheet CSV (.csv)</string>
     <string name="option_export_csv_desc">Data terstruktur siap diolah di Microsoft Excel atau Google Sheets</string>
     <string name="label_saved_location">Tersimpan di folder Download perangkat</string>
+
+    <!-- Splash / Auto-Login Loading -->
+    <string name="loading_app_init">Memuat QueueLess…</string>
+    <string name="loading_checking_session">Memeriksa sesi akun…</string>
 </resources>

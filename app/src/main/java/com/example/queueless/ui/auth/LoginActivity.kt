@@ -20,6 +20,7 @@ class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: AuthViewModel by viewModels()
+    private var hasTriggeredInitialSessionCheck = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
@@ -30,14 +31,52 @@ class LoginActivity : AppCompatActivity() {
 
         setupObservers()
         setupListeners()
+        startInitialSessionCheck()
     }
 
-    override fun onStart() {
-        super.onStart()
-        viewModel.checkActiveSession()
+    private fun startInitialSessionCheck() {
+        if (hasTriggeredInitialSessionCheck) return
+        hasTriggeredInitialSessionCheck = true
+
+        if (viewModel.hasLoggedInUser()) {
+            binding.tvSplashStatus.text = getString(R.string.loading_checking_session)
+            binding.layoutSplashLoading.postDelayed({
+                if (!isFinishing && !isDestroyed) {
+                    viewModel.checkActiveSession()
+                }
+            }, 450L)
+        } else {
+            binding.tvSplashStatus.text = getString(R.string.loading_app_init)
+            binding.layoutSplashLoading.postDelayed({
+                if (!isFinishing && !isDestroyed) {
+                    viewModel.finishInitialLoading()
+                }
+            }, 700L)
+        }
+    }
+
+    private fun hideSplashOverlaySmoothly() {
+        if (binding.layoutSplashLoading.visibility != View.VISIBLE) return
+        binding.layoutSplashLoading.animate()
+            .alpha(0f)
+            .setDuration(240L)
+            .withEndAction {
+                binding.layoutSplashLoading.visibility = View.GONE
+                binding.layoutSplashLoading.alpha = 1f
+            }
+            .start()
     }
 
     private fun setupObservers() {
+        viewModel.isCheckingSession.observe(this) { checking ->
+            if (checking) {
+                binding.layoutSplashLoading.alpha = 1f
+                binding.layoutSplashLoading.visibility = View.VISIBLE
+            } else {
+                hideSplashOverlaySmoothly()
+            }
+        }
+
         viewModel.isLoading.observe(this) { loading ->
             binding.progressBar.visibility = if (loading) View.VISIBLE else View.GONE
             binding.btnLogin.isEnabled = !loading
@@ -51,6 +90,7 @@ class LoginActivity : AppCompatActivity() {
                 navigateByRole(user)
             }.onFailure { error ->
                 viewModel.clearResult()
+                hideSplashOverlaySmoothly()
                 val message = when (error.message) {
                     "NETWORK_ERROR" -> getString(R.string.err_network)
                     "INVALID_CREDENTIALS" -> getString(R.string.err_login_failed)
