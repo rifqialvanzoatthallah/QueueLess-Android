@@ -2,6 +2,7 @@ package com.example.queueless.ui.admin
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -89,15 +90,24 @@ class AdminQueueFragment : Fragment() {
         binding.rvWaitingQueues.layoutManager = LinearLayoutManager(requireContext())
         binding.rvWaitingQueues.adapter = queueAdapter
 
-        binding.btnCallNext.setOnClickListener { viewModel.callNextQueue() }
-        binding.btnFinishQueue.setOnClickListener {
+        binding.btnCallNext.setOnClickListener {
             val current = viewModel.currentlyServing.value
             if (current == null) {
-                viewModel.finishCurrentQueue()
-            } else {
-                showFinishConfirmationDialog(current)
+                viewModel.callNextQueue()
+            } else if (current.status == "Dipanggil") {
+                viewModel.startServingCurrentQueue()
             }
         }
+
+        binding.btnFinishQueue.setOnClickListener {
+            val current = viewModel.currentlyServing.value
+            when {
+                current == null -> viewModel.finishCurrentQueue()
+                current.status == "Dipanggil" -> showSkipQueueDialog(current)
+                else -> showFinishConfirmationDialog(current)
+            }
+        }
+
         binding.btnRecallQueue.setOnClickListener { viewModel.recallCurrentQueue() }
         binding.btnScanQr.setOnClickListener { showScanOptionsDialog() }
 
@@ -109,6 +119,41 @@ class AdminQueueFragment : Fragment() {
             sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 ?.setBackgroundResource(android.R.color.transparent)
         }
+    }
+
+    private fun showSkipQueueDialog(queue: Queue) {
+        currentSheet?.dismiss()
+        val sheetDialog = BottomSheetDialog(requireContext())
+        currentSheet = sheetDialog
+        val sheetBinding = DialogFinishQueueSheetBinding.inflate(layoutInflater)
+        sheetDialog.setContentView(sheetBinding.root)
+        applyTransparentSheetContainer(sheetDialog)
+
+        sheetBinding.tvSheetFinishTitle.text = getString(R.string.dialog_skip_queue_title)
+        sheetBinding.tvSheetFinishSubtitle.text = getString(R.string.dialog_skip_queue_subtitle)
+        sheetBinding.tvSheetQueueNumber.text = queue.nomorAntrean
+        sheetBinding.tvSheetStudentName.text = queue.namaMahasiswa
+        sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
+        sheetBinding.tvSheetServiceName.text = queue.namaLayanan
+
+        sheetBinding.btnPrimarySheetAction.text = getString(R.string.btn_skip_requeue)
+        sheetBinding.btnPrimarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            viewModel.skipCurrentQueue(requeueToBack = true)
+        }
+
+        sheetBinding.btnSecondarySheetAction.visibility = View.VISIBLE
+        sheetBinding.btnSecondarySheetAction.text = getString(R.string.btn_skip_cancel)
+        sheetBinding.btnSecondarySheetAction.setOnClickListener {
+            sheetDialog.dismiss()
+            viewModel.skipCurrentQueue(requeueToBack = false)
+        }
+
+        sheetBinding.btnCancelFinishSheet.setOnClickListener {
+            sheetDialog.dismiss()
+        }
+
+        sheetDialog.show()
     }
 
     private fun showFinishConfirmationDialog(queue: Queue) {
@@ -194,7 +239,7 @@ class AdminQueueFragment : Fragment() {
         qrScanLauncher.launch(options)
     }
 
-    private fun showQrConfirmationDialog(queue: Queue, isCallingFirst: Boolean) {
+    private fun showQrConfirmationDialog(queue: Queue, isConfirmingArrival: Boolean) {
         currentSheet?.dismiss()
         val sheetDialog = BottomSheetDialog(requireContext())
         currentSheet = sheetDialog
@@ -202,13 +247,13 @@ class AdminQueueFragment : Fragment() {
         sheetDialog.setContentView(sheetBinding.root)
         applyTransparentSheetContainer(sheetDialog)
 
-        sheetBinding.tvSheetFinishTitle.text = if (isCallingFirst) {
-            getString(R.string.dialog_qr_call_title)
+        sheetBinding.tvSheetFinishTitle.text = if (isConfirmingArrival) {
+            getString(R.string.dialog_qr_arrival_title)
         } else {
             getString(R.string.dialog_qr_verify_title)
         }
-        sheetBinding.tvSheetFinishSubtitle.text = if (isCallingFirst) {
-            getString(R.string.dialog_qr_call_msg, queue.nomorAntrean, queue.namaMahasiswa)
+        sheetBinding.tvSheetFinishSubtitle.text = if (isConfirmingArrival) {
+            getString(R.string.dialog_qr_arrival_msg, queue.nomorAntrean, queue.namaMahasiswa)
         } else {
             getString(R.string.subtitle_finish_confirm)
         }
@@ -218,14 +263,14 @@ class AdminQueueFragment : Fragment() {
         sheetBinding.tvSheetStudentNim.text = getString(R.string.label_nim_format, queue.nimMahasiswa)
         sheetBinding.tvSheetServiceName.text = queue.namaLayanan
 
-        sheetBinding.btnPrimarySheetAction.text = if (isCallingFirst) {
-            getString(R.string.btn_yes_call_now)
+        sheetBinding.btnPrimarySheetAction.text = if (isConfirmingArrival) {
+            getString(R.string.btn_yes_start_serving)
         } else {
             getString(R.string.btn_yes_verify_finish)
         }
         sheetBinding.btnPrimarySheetAction.setOnClickListener {
             sheetDialog.dismiss()
-            viewModel.confirmQrAction(queue, isCallingFirst)
+            viewModel.confirmQrAction(queue, isConfirmingArrival)
         }
 
         sheetBinding.btnSecondarySheetAction.visibility = View.GONE
@@ -259,32 +304,98 @@ class AdminQueueFragment : Fragment() {
 
         viewModel.qrConfirmEvent.observe(viewLifecycleOwner) { event ->
             event ?: return@observe
-            val (queue, isCallingFirst) = event
+            val (queue, isConfirmingArrival) = event
             viewModel.clearQrConfirmEvent()
-            showQrConfirmationDialog(queue, isCallingFirst)
+            showQrConfirmationDialog(queue, isConfirmingArrival)
         }
 
         viewModel.currentlyServing.observe(viewLifecycleOwner) { queue ->
-            if (queue != null) {
-                binding.tvServingNumber.text = queue.nomorAntrean
-                binding.tvServingNumber.textSize = 34f
-                binding.tvServingDetail.text = getString(
-                    R.string.label_student_queue_info,
-                    "${queue.namaLayanan} • ${queue.namaMahasiswa}",
-                    queue.nimMahasiswa
-                )
-                binding.btnFinishQueue.isEnabled = true
-                binding.btnFinishQueue.alpha = 1.0f
-                binding.btnRecallQueue.isEnabled = true
-                binding.btnRecallQueue.alpha = 1.0f
-            } else {
-                binding.tvServingNumber.text = getString(R.string.label_no_serving)
-                binding.tvServingNumber.textSize = 20f
-                binding.tvServingDetail.text = ""
-                binding.btnFinishQueue.isEnabled = false
-                binding.btnFinishQueue.alpha = 0.5f
-                binding.btnRecallQueue.isEnabled = false
-                binding.btnRecallQueue.alpha = 0.5f
+            val ctx = requireContext()
+            when {
+                queue == null -> {
+                    binding.tvServingStatusHeader.text = getString(R.string.label_counter_idle)
+                    binding.tvServingNumber.text = getString(R.string.label_no_serving)
+                    binding.tvServingNumber.textSize = 20f
+                    binding.tvServingDetail.text = ""
+
+                    binding.btnCallNext.isEnabled = true
+                    binding.btnCallNext.alpha = 1.0f
+                    binding.btnCallNext.text = getString(R.string.btn_call_next)
+                    binding.btnCallNext.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.primary_blue)
+                    )
+
+                    binding.btnFinishQueue.isEnabled = false
+                    binding.btnFinishQueue.alpha = 0.5f
+                    binding.btnFinishQueue.text = getString(R.string.btn_finish_queue)
+                    binding.btnFinishQueue.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.secondary_teal)
+                    )
+
+                    binding.btnRecallQueue.isEnabled = false
+                    binding.btnRecallQueue.alpha = 0.5f
+                    binding.btnScanQr.text = getString(R.string.btn_scan_qr)
+                }
+
+                queue.status == "Dipanggil" -> {
+                    binding.tvServingStatusHeader.text = getString(R.string.label_currently_called)
+                    binding.tvServingNumber.text = queue.nomorAntrean
+                    binding.tvServingNumber.textSize = 34f
+                    binding.tvServingDetail.text = getString(
+                        R.string.label_student_queue_info,
+                        "${queue.namaLayanan} • ${queue.namaMahasiswa}",
+                        queue.nimMahasiswa
+                    )
+
+                    binding.btnCallNext.isEnabled = true
+                    binding.btnCallNext.alpha = 1.0f
+                    binding.btnCallNext.text = getString(R.string.btn_start_serving)
+                    binding.btnCallNext.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.primary_blue)
+                    )
+
+                    binding.btnFinishQueue.isEnabled = true
+                    binding.btnFinishQueue.alpha = 1.0f
+                    binding.btnFinishQueue.text = getString(R.string.btn_skip_queue)
+                    binding.btnFinishQueue.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.error_red)
+                    )
+
+                    binding.btnRecallQueue.isEnabled = true
+                    binding.btnRecallQueue.alpha = 1.0f
+                    binding.btnScanQr.text = getString(R.string.btn_scan_qr_arrival)
+                }
+
+                else -> {
+                    // Status == "Dilayani"
+                    binding.tvServingStatusHeader.text =
+                        getString(R.string.label_currently_serving_active)
+                    binding.tvServingNumber.text = queue.nomorAntrean
+                    binding.tvServingNumber.textSize = 34f
+                    binding.tvServingDetail.text = getString(
+                        R.string.label_student_queue_info,
+                        "${queue.namaLayanan} • ${queue.namaMahasiswa}",
+                        queue.nimMahasiswa
+                    )
+
+                    binding.btnCallNext.isEnabled = false
+                    binding.btnCallNext.alpha = 0.55f
+                    binding.btnCallNext.text = getString(R.string.btn_serving_in_progress)
+                    binding.btnCallNext.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.primary_blue)
+                    )
+
+                    binding.btnFinishQueue.isEnabled = true
+                    binding.btnFinishQueue.alpha = 1.0f
+                    binding.btnFinishQueue.text = getString(R.string.btn_finish_queue)
+                    binding.btnFinishQueue.backgroundTintList = ColorStateList.valueOf(
+                        ContextCompat.getColor(ctx, R.color.secondary_teal)
+                    )
+
+                    binding.btnRecallQueue.isEnabled = false
+                    binding.btnRecallQueue.alpha = 0.5f
+                    binding.btnScanQr.text = getString(R.string.btn_scan_qr_finish)
+                }
             }
         }
 

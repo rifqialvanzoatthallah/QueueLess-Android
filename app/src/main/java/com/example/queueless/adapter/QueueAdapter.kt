@@ -57,6 +57,7 @@ class QueueAdapter(
 
             val (textColor, bgColor) = when (queue.status) {
                 "Dipanggil" -> Pair(R.color.status_called, R.color.status_called_bg)
+                "Dilayani" -> Pair(R.color.primary_blue, R.color.icon_bg_settings)
                 "Selesai" -> Pair(R.color.status_done, R.color.status_done_bg)
                 "Dibatalkan" -> Pair(R.color.status_cancelled, R.color.status_cancelled_bg)
                 else -> Pair(R.color.status_waiting, R.color.status_waiting_bg)

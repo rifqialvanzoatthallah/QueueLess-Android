@@ -365,4 +365,25 @@
     <!-- Splash / Auto-Login Loading -->
     <string name="loading_app_init">Memuat QueueLess…</string>
     <string name="loading_checking_session">Memeriksa sesi akun…</string>
+
+    <!-- Siklus Antrean 4 Tahap & Opsi Lewati -->
+    <string name="label_counter_idle">STATUS ANTREAN LOKET</string>
+    <string name="label_currently_called">SEDANG DIPANGGIL • MENUJU LOKET</string>
+    <string name="label_currently_serving_active">SEDANG DILAYANI DI LOKET</string>
+    <string name="btn_start_serving">Mulai Layani</string>
+    <string name="btn_serving_in_progress">Sedang Dilayani</string>
+    <string name="btn_skip_queue">Lewati Antrean</string>
+    <string name="btn_scan_qr_arrival">Pindai QR Hadir</string>
+    <string name="btn_scan_qr_finish">Pindai QR Selesai</string>
+    <string name="dialog_skip_queue_title">Lewati Antrean Ini?</string>
+    <string name="dialog_skip_queue_subtitle">Mahasiswa belum hadir di loket. Pilih tindakan untuk nomor antrean ini:</string>
+    <string name="btn_skip_requeue">Kembalikan ke Giliran Berikutnya</string>
+    <string name="btn_skip_cancel">Tandai Tidak Hadir (Batalkan)</string>
+    <string name="dialog_qr_arrival_title">Konfirmasi Kehadiran Mahasiswa</string>
+    <string name="dialog_qr_arrival_msg">Mahasiswa %2$s (%1$s) telah tiba di loket. Mulai proses pelayanan sekarang?</string>
+    <string name="btn_yes_start_serving">Ya, Mulai Layani</string>
+    <string name="msg_queue_serving_started">Antrean %1$s telah hadir dan mulai dilayani</string>
+    <string name="msg_queue_skipped_requeue">Antrean %1$s dilewati dan dikembalikan ke giliran berikutnya</string>
+    <string name="msg_queue_skipped_cancelled">Antrean %1$s ditandai tidak hadir dan dibatalkan</string>
+    <string name="label_being_served_banner">Anda sedang dilayani di loket. Tunjukkan QR saat layanan selesai.</string>
 </resources>

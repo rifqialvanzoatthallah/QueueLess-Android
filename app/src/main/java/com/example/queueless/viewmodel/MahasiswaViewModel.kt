@@ -91,7 +91,7 @@ class MahasiswaViewModel : ViewModel() {
             userId = uid,
             onUpdate = { list ->
                 val currentActive = list.firstOrNull {
-                    it.status == "Menunggu" || it.status == "Dipanggil"
+                    it.status == "Menunggu" || it.status == "Dipanggil" || it.status == "Dilayani"
                 }
                 _activeQueue.value = currentActive
                 _historyQueues.value = list.filter {
@@ -125,14 +125,27 @@ class MahasiswaViewModel : ViewModel() {
         serviceQueuesListener = queueRepository.observeServiceTodayQueues(
             serviceId = serviceId,
             onUpdate = { serviceQueues ->
-                val serving = serviceQueues.firstOrNull { it.status == "Dipanggil" }
+                val serving = serviceQueues.firstOrNull {
+                    it.status == "Dilayani" || it.status == "Dipanggil"
+                }
                 _currentlyServingNumber.value = serving?.nomorAntrean ?: "-"
 
                 val myQueue = _activeQueue.value
                 if (myQueue != null) {
-                    val ahead = serviceQueues.count {
-                        (it.status == "Menunggu" || it.status == "Dipanggil") &&
-                                it.nomorUrut < myQueue.nomorUrut
+                    val ahead = if (myQueue.status == "Dipanggil" || myQueue.status == "Dilayani") {
+                        0
+                    } else {
+                        serviceQueues.count { other ->
+                            other.id != myQueue.id && (
+                                    other.status == "Dilayani" ||
+                                            other.status == "Dipanggil" ||
+                                            (other.status == "Menunggu" && (
+                                                    other.urutanPanggil < myQueue.urutanPanggil ||
+                                                            (other.urutanPanggil == myQueue.urutanPanggil &&
+                                                                    other.nomorUrut < myQueue.nomorUrut)
+                                                    ))
+                                    )
+                        }
                     }
                     _queuesAheadCount.value = ahead
                     recalculateWaitEstimate()

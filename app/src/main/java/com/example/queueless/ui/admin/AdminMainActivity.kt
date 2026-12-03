@@ -95,6 +95,12 @@ class AdminMainActivity : AppCompatActivity() {
                     voiceAnnouncer.announceQueue(nomorAntrean)
                     getString(R.string.msg_queue_called, nomorAntrean)
                 }
+                "QUEUE_SERVING_STARTED" ->
+                    getString(R.string.msg_queue_serving_started, param.orEmpty())
+                "QUEUE_SKIPPED_REQUEUE" ->
+                    getString(R.string.msg_queue_skipped_requeue, param.orEmpty())
+                "QUEUE_SKIPPED_CANCELLED" ->
+                    getString(R.string.msg_queue_skipped_cancelled, param.orEmpty())
                 "QUEUE_FINISHED" -> getString(R.string.msg_queue_finished, param.orEmpty())
                 "QR_INVALID" -> getString(R.string.msg_qr_invalid)
                 "QR_EXPIRED" -> getString(R.string.msg_qr_expired, param.orEmpty())

@@ -54,22 +54,51 @@ class MyQueueFragment : Fragment() {
                 binding.ivMyQueueQrCode.setImageBitmap(qrBitmap)
 
                 val ctx = requireContext()
-                if (queue.status == "Dipanggil") {
-                    binding.cardYourTurnBanner.visibility = View.VISIBLE
-                    binding.btnCancelMyQueue.visibility = View.GONE
-                    binding.tvMyQueueStatus.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.status_called)
-                    )
-                    binding.tvMyQueueStatus.backgroundTintList =
-                        ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_called_bg))
-                } else {
-                    binding.cardYourTurnBanner.visibility = View.GONE
-                    binding.btnCancelMyQueue.visibility = View.VISIBLE
-                    binding.tvMyQueueStatus.setTextColor(
-                        ContextCompat.getColor(ctx, R.color.status_waiting)
-                    )
-                    binding.tvMyQueueStatus.backgroundTintList =
-                        ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.status_waiting_bg))
+                when (queue.status) {
+                    "Dipanggil" -> {
+                        binding.cardYourTurnBanner.visibility = View.VISIBLE
+                        binding.cardYourTurnBanner.setCardBackgroundColor(
+                            ContextCompat.getColor(ctx, R.color.status_called)
+                        )
+                        binding.tvYourTurnBannerText.text = getString(R.string.label_your_turn)
+                        binding.btnCancelMyQueue.visibility = View.GONE
+                        binding.tvMyQueueStatus.setTextColor(
+                            ContextCompat.getColor(ctx, R.color.status_called)
+                        )
+                        binding.tvMyQueueStatus.backgroundTintList =
+                            ColorStateList.valueOf(
+                                ContextCompat.getColor(ctx, R.color.status_called_bg)
+                            )
+                    }
+
+                    "Dilayani" -> {
+                        binding.cardYourTurnBanner.visibility = View.VISIBLE
+                        binding.cardYourTurnBanner.setCardBackgroundColor(
+                            ContextCompat.getColor(ctx, R.color.secondary_teal)
+                        )
+                        binding.tvYourTurnBannerText.text =
+                            getString(R.string.label_being_served_banner)
+                        binding.btnCancelMyQueue.visibility = View.GONE
+                        binding.tvMyQueueStatus.setTextColor(
+                            ContextCompat.getColor(ctx, R.color.primary_blue)
+                        )
+                        binding.tvMyQueueStatus.backgroundTintList =
+                            ColorStateList.valueOf(
+                                ContextCompat.getColor(ctx, R.color.icon_bg_settings)
+                            )
+                    }
+
+                    else -> {
+                        binding.cardYourTurnBanner.visibility = View.GONE
+                        binding.btnCancelMyQueue.visibility = View.VISIBLE
+                        binding.tvMyQueueStatus.setTextColor(
+                            ContextCompat.getColor(ctx, R.color.status_waiting)
+                        )
+                        binding.tvMyQueueStatus.backgroundTintList =
+                            ColorStateList.valueOf(
+                                ContextCompat.getColor(ctx, R.color.status_waiting_bg)
+                            )
+                    }
                 }
             }
         }
