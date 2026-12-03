@@ -11,7 +11,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.core.content.FileProvider
 import com.example.queueless.model.Queue
 import com.example.queueless.model.Service
 import java.io.File
@@ -129,7 +128,9 @@ object ReportExportHelper {
             val totalAll = queues.size
             val totalDone = queues.count { it.status == "Selesai" }
             val totalCancelled = queues.count { it.status == "Dibatalkan" }
-            val totalActive = queues.count { it.status == "Menunggu" || it.status == "Dipanggil" }
+            val totalActive = queues.count {
+                it.status == "Menunggu" || it.status == "Dipanggil" || it.status == "Dilayani"
+            }
             val validAverages = summaryRows.mapNotNull { it.avgMinutesRaw }
             val overallAvgText = if (validAverages.isNotEmpty()) {
                 val avg = validAverages.average()
@@ -311,7 +312,7 @@ object ReportExportHelper {
             sb.appendLine()
 
             sb.appendLine("REKAPITULASI PER JENIS LAYANAN")
-            sb.appendLine("Kode Layanan,Nama Layanan,Total Antrean,Selesai,Dibatalkan,Menunggu/Dipanggil,Rata-Rata Waktu Layanan")
+            sb.appendLine("Kode Layanan,Nama Layanan,Total Antrean,Selesai,Dibatalkan,Antrean Aktif,Rata-Rata Waktu Layanan")
             for (row in summaryRows) {
                 sb.appendLine(
                     listOf(
@@ -328,10 +329,11 @@ object ReportExportHelper {
 
             sb.appendLine()
             sb.appendLine("RINCIAN LOG ANTREAN HARIAN")
-            sb.appendLine("Nomor Antrean,NIM,Nama Mahasiswa,Layanan,Status,Waktu Ambil,Waktu Selesai,Durasi Layanan")
+            sb.appendLine("Nomor Antrean,NIM,Nama Mahasiswa,Layanan,Status,Waktu Ambil,Waktu Dilayani,Waktu Selesai,Durasi Layanan")
             val serviceMap = services.associateBy { it.id }
             for (q in queues.sortedBy { it.nomorUrut }) {
                 val ambilStr = q.waktuAmbil?.toDate()?.let { timeFormat.format(it) } ?: "-"
+                val dilayaniStr = q.waktuDilayani?.toDate()?.let { timeFormat.format(it) } ?: "-"
                 val selesaiStr = q.waktuSelesai?.toDate()?.let { timeFormat.format(it) } ?: "-"
                 val durasiStr = formatQueueDuration(q, serviceMap[q.serviceId])
                 sb.appendLine(
@@ -342,6 +344,7 @@ object ReportExportHelper {
                         escapeCsv(q.namaLayanan),
                         escapeCsv(q.status),
                         escapeCsv(ambilStr),
+                        escapeCsv(dilayaniStr),
                         escapeCsv(selesaiStr),
                         escapeCsv(durasiStr)
                     ).joinToString(",")
@@ -392,7 +395,9 @@ object ReportExportHelper {
         val total = svcQueues.size
         val doneList = svcQueues.filter { it.status == "Selesai" }
         val batal = svcQueues.count { it.status == "Dibatalkan" }
-        val aktif = svcQueues.count { it.status == "Menunggu" || it.status == "Dipanggil" }
+        val aktif = svcQueues.count {
+            it.status == "Menunggu" || it.status == "Dipanggil" || it.status == "Dilayani"
+        }
 
         val durations = doneList.map { q ->
             computeDurationMinutes(q, fallbackEstimasi)
@@ -418,7 +423,9 @@ object ReportExportHelper {
 
     private fun computeDurationMinutes(queue: Queue, fallbackEstimasi: Int): Double {
         val endSec = queue.waktuSelesai?.seconds
-        val startSec = queue.waktuDipanggil?.seconds ?: queue.waktuAmbil?.seconds
+        val startSec = queue.waktuDilayani?.seconds
+            ?: queue.waktuDipanggil?.seconds
+            ?: queue.waktuAmbil?.seconds
         if (endSec != null && startSec != null && endSec >= startSec) {
             val diffSec = endSec - startSec
             val mins = diffSec / 60.0

@@ -11,9 +11,11 @@ data class Queue(
     val namaLayanan: String = "",
     val nomorAntrean: String = "",
     val nomorUrut: Int = 0,
+    val urutanPanggil: Int = 0,
     val status: String = "Menunggu",
     val tanggal: String = "",
     val waktuAmbil: Timestamp? = null,
     val waktuDipanggil: Timestamp? = null,
+    val waktuDilayani: Timestamp? = null,
     val waktuSelesai: Timestamp? = null
 )

@@ -4,6 +4,7 @@ import com.example.queueless.model.Queue
 import com.example.queueless.model.Service
 import com.example.queueless.model.User
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
@@ -70,7 +71,9 @@ class QueueRepository {
                 }
                 val list = snapshot?.documents?.mapNotNull { doc ->
                     doc.toObject(Queue::class.java)?.copy(id = doc.id)
-                }?.sortedBy { it.nomorUrut } ?: emptyList()
+                }?.sortedWith(
+                    compareBy<Queue> { it.urutanPanggil }.thenBy { it.nomorUrut }
+                ) ?: emptyList()
                 onUpdate(list)
             }
     }
@@ -112,7 +115,9 @@ class QueueRepository {
                 }
                 val list = snapshot?.documents?.mapNotNull { doc ->
                     doc.toObject(Queue::class.java)?.copy(id = doc.id)
-                }?.sortedBy { it.nomorUrut } ?: emptyList()
+                }?.sortedWith(
+                    compareBy<Queue> { it.urutanPanggil }.thenBy { it.nomorUrut }
+                ) ?: emptyList()
                 onUpdate(list)
             }
     }
@@ -130,7 +135,7 @@ class QueueRepository {
             .addOnSuccessListener { existingSnapshot ->
                 val hasActive = existingSnapshot.documents.any { doc ->
                     val status = doc.getString("status")
-                    status == "Menunggu" || status == "Dipanggil"
+                    status == "Menunggu" || status == "Dipanggil" || status == "Dilayani"
                 }
                 if (hasActive) {
                     onResult(Result.failure(Exception("ACTIVE_QUEUE_EXISTS")))
@@ -202,6 +207,7 @@ class QueueRepository {
                         namaLayanan = namaLayanan,
                         nomorAntrean = formattedNumber,
                         nomorUrut = nextNumber,
+                        urutanPanggil = 0,
                         status = "Menunggu",
                         tanggal = today,
                         waktuAmbil = Timestamp.now()
@@ -221,10 +227,35 @@ class QueueRepository {
 
     fun updateQueueStatus(queueId: String, newStatus: String, onResult: (Result<Unit>) -> Unit) {
         val updates = mutableMapOf<String, Any>("status" to newStatus)
+        val now = Timestamp.now()
         when (newStatus) {
-            "Dipanggil" -> updates["waktuDipanggil"] = Timestamp.now()
-            "Selesai" -> updates["waktuSelesai"] = Timestamp.now()
+            "Dipanggil" -> updates["waktuDipanggil"] = now
+            "Dilayani" -> updates["waktuDilayani"] = now
+            "Selesai" -> updates["waktuSelesai"] = now
         }
+        db.collection("queues").document(queueId)
+            .update(updates)
+            .addOnSuccessListener { onResult(Result.success(Unit)) }
+            .addOnFailureListener { onResult(Result.failure(it)) }
+    }
+
+    fun skipQueue(
+        queueId: String,
+        requeueToBack: Boolean,
+        onResult: (Result<Unit>) -> Unit
+    ) {
+        val updates: Map<String, Any?> = if (requeueToBack) {
+            mapOf(
+                "status" to "Menunggu",
+                "urutanPanggil" to FieldValue.increment(1),
+                "waktuDipanggil" to null
+            )
+        } else {
+            mapOf(
+                "status" to "Dibatalkan"
+            )
+        }
+
         db.collection("queues").document(queueId)
             .update(updates)
             .addOnSuccessListener { onResult(Result.success(Unit)) }
@@ -245,6 +276,56 @@ class QueueRepository {
             .addOnFailureListener { e ->
                 onResult(Result.failure(e))
             }
+    }
+
+    fun confirmArrivalByQr(queueId: String, onResult: (Result<String>) -> Unit) {
+        val today = getTodayDateString()
+        val queueRef = db.collection("queues").document(queueId)
+
+        db.runTransaction { transaction ->
+            val snap = transaction.get(queueRef)
+            if (!snap.exists()) {
+                throw FirebaseFirestoreException(
+                    "QR_NOT_FOUND",
+                    FirebaseFirestoreException.Code.NOT_FOUND
+                )
+            }
+
+            val tanggal = snap.getString("tanggal").orEmpty()
+            if (tanggal != today) {
+                throw FirebaseFirestoreException(
+                    "QR_EXPIRED",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+
+            val status = snap.getString("status").orEmpty()
+            if (status != "Menunggu" && status != "Dipanggil") {
+                throw FirebaseFirestoreException(
+                    "QR_ALREADY_DONE",
+                    FirebaseFirestoreException.Code.ABORTED
+                )
+            }
+
+            val nomorAntrean = snap.getString("nomorAntrean").orEmpty()
+            val namaMahasiswa = snap.getString("namaMahasiswa").orEmpty()
+            val now = Timestamp.now()
+
+            val updates = mutableMapOf<String, Any>(
+                "status" to "Dilayani",
+                "waktuDilayani" to now
+            )
+            if (snap.getTimestamp("waktuDipanggil") == null) {
+                updates["waktuDipanggil"] = now
+            }
+
+            transaction.update(queueRef, updates)
+            "$nomorAntrean ($namaMahasiswa)"
+        }.addOnSuccessListener { confirmedInfo ->
+            onResult(Result.success(confirmedInfo))
+        }.addOnFailureListener { e ->
+            onResult(Result.failure(e))
+        }
     }
 
     fun verifyAndCompleteQueueByQr(queueId: String, onResult: (Result<String>) -> Unit) {
@@ -275,7 +356,7 @@ class QueueRepository {
                     FirebaseFirestoreException.Code.ABORTED
                 )
             }
-            if (status != "Dipanggil") {
+            if (status != "Dipanggil" && status != "Dilayani") {
                 throw FirebaseFirestoreException(
                     "QR_ALREADY_DONE",
                     FirebaseFirestoreException.Code.ABORTED

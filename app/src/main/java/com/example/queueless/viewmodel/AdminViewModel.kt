@@ -25,6 +25,7 @@ class AdminViewModel : ViewModel() {
     private val _filteredServices = MutableLiveData<List<Service>>(emptyList())
     val filteredServices: LiveData<List<Service>> = _filteredServices
 
+    // Menampung antrean aktif di loket (baik berstatus "Dipanggil" maupun "Dilayani")
     private val _currentlyServing = MutableLiveData<Queue?>(null)
     val currentlyServing: LiveData<Queue?> = _currentlyServing
 
@@ -44,7 +45,7 @@ class AdminViewModel : ViewModel() {
     private val _isLoading = MutableLiveData(false)
     val isLoading: LiveData<Boolean> = _isLoading
 
-    // Pair(Queue terdeteksi, true jika masih Menunggu urutan #1 / false jika sudah Dipanggil)
+    // Pair(Queue terdeteksi, true jika konfirmasi hadir -> Dilayani / false jika selesai -> Selesai)
     private val _qrConfirmEvent = MutableLiveData<Pair<Queue, Boolean>?>()
     val qrConfirmEvent: LiveData<Pair<Queue, Boolean>?> = _qrConfirmEvent
 
@@ -78,7 +79,9 @@ class AdminViewModel : ViewModel() {
                 val waiting = todayList.filter { it.status == "Menunggu" }
                 val doneCount = todayList.count { it.status == "Selesai" }
 
-                _currentlyServing.value = todayList.firstOrNull { it.status == "Dipanggil" }
+                _currentlyServing.value = todayList.firstOrNull {
+                    it.status == "Dilayani" || it.status == "Dipanggil"
+                }
                 _waitingQueues.value = waiting
                 _historyQueues.value = todayList.filter {
                     it.status == "Selesai" || it.status == "Dibatalkan"
@@ -176,6 +179,44 @@ class AdminViewModel : ViewModel() {
         _toastEvent.value = Pair("QUEUE_CALLED", current.nomorAntrean)
     }
 
+    fun startServingCurrentQueue() {
+        val current = _currentlyServing.value
+        if (current == null) {
+            _toastEvent.value = Pair("NO_SERVING_TO_FINISH", null)
+            return
+        }
+        if (current.status == "Dilayani") {
+            return
+        }
+        queueRepository.updateQueueStatus(current.id, "Dilayani") { result ->
+            result.onSuccess {
+                _toastEvent.value = Pair("QUEUE_SERVING_STARTED", current.nomorAntrean)
+            }.onFailure { e ->
+                _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+            }
+        }
+    }
+
+    fun skipCurrentQueue(requeueToBack: Boolean) {
+        val current = _currentlyServing.value
+        if (current == null) {
+            _toastEvent.value = Pair("NO_SERVING_TO_FINISH", null)
+            return
+        }
+        queueRepository.skipQueue(current.id, requeueToBack) { result ->
+            result.onSuccess {
+                val eventCode = if (requeueToBack) {
+                    "QUEUE_SKIPPED_REQUEUE"
+                } else {
+                    "QUEUE_SKIPPED_CANCELLED"
+                }
+                _toastEvent.value = Pair(eventCode, current.nomorAntrean)
+            }.onFailure { e ->
+                _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+            }
+        }
+    }
+
     fun finishCurrentQueue() {
         val current = _currentlyServing.value
         if (current == null) {
@@ -229,8 +270,13 @@ class AdminViewModel : ViewModel() {
                 }
 
                 when (queue.status) {
-                    "Dipanggil" -> {
+                    "Dilayani" -> {
+                        // Tahap akhir: sudah dilayani di loket -> selesaikan antrean
                         _qrConfirmEvent.value = Pair(queue, false)
+                    }
+                    "Dipanggil" -> {
+                        // Mahasiswa baru tiba di loket -> konfirmasi hadir & mulai layani
+                        _qrConfirmEvent.value = Pair(queue, true)
                     }
                     "Menunggu" -> {
                         val hasActiveServing = _currentlyServing.value != null
@@ -256,15 +302,21 @@ class AdminViewModel : ViewModel() {
         }
     }
 
-    fun confirmQrAction(queue: Queue, isCallingFirst: Boolean) {
+    fun confirmQrAction(queue: Queue, isConfirmingArrival: Boolean) {
         _isLoading.value = true
-        if (isCallingFirst) {
-            queueRepository.updateQueueStatus(queue.id, "Dipanggil") { result ->
+        if (isConfirmingArrival) {
+            queueRepository.confirmArrivalByQr(queue.id) { result ->
                 _isLoading.value = false
                 result.onSuccess {
-                    _toastEvent.value = Pair("QUEUE_CALLED", queue.nomorAntrean)
+                    _toastEvent.value = Pair("QUEUE_SERVING_STARTED", queue.nomorAntrean)
                 }.onFailure { e ->
-                    _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                    val msg = e.message.orEmpty()
+                    when {
+                        msg.contains("QR_NOT_FOUND") -> _toastEvent.value = Pair("QR_INVALID", null)
+                        msg.contains("QR_EXPIRED") -> _toastEvent.value = Pair("QR_EXPIRED", queue.nomorAntrean)
+                        msg.contains("QR_ALREADY_DONE") -> _toastEvent.value = Pair("QR_ALREADY_DONE", queue.nomorAntrean)
+                        else -> _toastEvent.value = Pair("ERROR_GENERAL", e.localizedMessage)
+                    }
                 }
             }
         } else {
