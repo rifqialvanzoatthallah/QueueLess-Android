@@ -12,7 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.example.queueless.R
 import com.example.queueless.databinding.ActivityMahasiswaMainBinding
@@ -47,6 +50,7 @@ class MahasiswaMainActivity : AppCompatActivity() {
 
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         binding.headerMahasiswa.applyStatusBarTopPadding()
+        applyBottomNavInsets()
         NotificationHelper.createNotificationChannel(this)
         checkNotificationPermission()
 
@@ -57,6 +61,17 @@ class MahasiswaMainActivity : AppCompatActivity() {
             loadFragment(HomeServiceFragment(), getString(R.string.title_mhs_home))
         } else {
             restoreToolbarTitle(binding.bottomNavMahasiswa.selectedItemId)
+        }
+    }
+
+    private fun applyBottomNavInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavMahasiswa) { view, insets ->
+            val navBarInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.updatePadding(
+                top = 4,
+                bottom = navBarInsets.bottom.coerceAtLeast(6)
+            )
+            insets
         }
     }
 
