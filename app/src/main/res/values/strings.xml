@@ -2,8 +2,6 @@
     <string name="app_name">QueueLess</string>
 
     <!-- Halaman Login & Register -->
-    <string name="login_title">Masuk ke QueueLess</string>
-    <string name="login_subtitle">Sistem Antrean Layanan Digital Kampus</string>
     <string name="register_title">Daftar Akun Mahasiswa</string>
     <string name="register_subtitle">Lengkapi data diri Anda untuk mengambil antrean</string>
     <string name="hint_nama">Nama Lengkap</string>
@@ -34,15 +32,12 @@
     <!-- Menu Navigasi Bawah -->
     <string name="nav_admin_queue">Antrean Aktif</string>
     <string name="nav_admin_service">Kelola Layanan</string>
-    <string name="nav_admin_history">Riwayat &amp; Akun</string>
     <string name="nav_mhs_home">Layanan</string>
     <string name="nav_mhs_queue">Antrean Saya</string>
-    <string name="nav_mhs_profile">Riwayat &amp; Profil</string>
 
     <!-- Fitur Admin (CRUD Layanan & Manajemen Antrean) -->
     <string name="title_admin_queue">Manajemen Antrean Hari Ini</string>
     <string name="title_admin_service">Daftar Jenis Layanan</string>
-    <string name="title_admin_history">Riwayat Antrean &amp; Akun</string>
     <string name="title_add_service">Tambah Layanan Baru</string>
     <string name="title_edit_service">Edit Data Layanan</string>
     <string name="search_service_hint">Cari nama layanan…</string>
@@ -56,14 +51,12 @@
     <string name="btn_save_service">Simpan Layanan</string>
     <string name="btn_call_next">Panggil Berikutnya</string>
     <string name="btn_finish_queue">Selesai Layani</string>
-    <string name="label_currently_serving">Sedang Dilayani Sekarang</string>
     <string name="label_no_serving">Belum ada antrean dipanggil</string>
     <string name="label_waiting_list">Daftar Antrean Menunggu</string>
     <string name="dialog_delete_title">Hapus Layanan</string>
     <string name="dialog_delete_msg">Yakin ingin menghapus layanan \"%1$s\"? Tindakan ini tidak dapat dibatalkan.</string>
     <string name="btn_yes_delete">Ya, Hapus</string>
     <string name="btn_cancel">Batal</string>
-    <string name="msg_service_saved">Data layanan berhasil disimpan</string>
     <string name="msg_service_deleted">Layanan berhasil dihapus</string>
     <string name="msg_no_waiting_queue">Tidak ada antrean yang sedang menunggu</string>
     <string name="msg_queue_called">Memanggil nomor antrean %1$s</string>
@@ -73,7 +66,6 @@
     <string name="title_mhs_home">Pilih Layanan Kampus</string>
     <string name="title_detail_service">Detail Informasi Layanan</string>
     <string name="title_my_queue">Status Antrean Saya</string>
-    <string name="title_mhs_history">Riwayat Antrean &amp; Profil</string>
     <string name="label_prefix_code">Kode Layanan: %1$s</string>
     <string name="label_estimasi_format">Estimasi ±%1$d menit / orang</string>
     <string name="label_kuota_format">Kuota Harian: %1$d antrean</string>
@@ -98,13 +90,10 @@
     <string name="btn_yes_logout">Keluar</string>
 
     <!-- Status Antrean -->
-    <string name="status_waiting">Menunggu</string>
-    <string name="status_called">Dipanggil</string>
     <string name="status_done">Selesai</string>
     <string name="status_cancelled">Dibatalkan</string>
 
     <!-- Loading & Empty State -->
-    <string name="loading_data">Memuat data…</string>
     <string name="empty_service">Belum ada data layanan tersedia</string>
     <string name="empty_search_service">Layanan tidak ditemukan</string>
     <string name="empty_queue">Belum ada antrean aktif hari ini</string>
@@ -120,7 +109,6 @@
     <string name="msg_notif_permission_denied">Izin notifikasi ditolak. Anda tetap dapat memantau antrean langsung di layar.</string>
 
     <!-- Deskripsi Aksesibilitas Ikon -->
-    <string name="cd_app_logo">Logo Aplikasi QueueLess</string>
     <string name="cd_unimal_logo">Logo Universitas Malikussaleh</string>
     <string name="cd_delete_icon">Ikon Hapus Layanan</string>
     <string name="cd_empty_icon">Ilustrasi Data Kosong</string>
@@ -136,7 +124,6 @@
     <!-- Label Fase 6 (Admin) -->
     <string name="role_admin_badge">ADMINISTRATOR LAYANAN</string>
     <string name="label_today_history">Riwayat Antrean Selesai Hari Ini</string>
-    <string name="label_service_prefix_short">Kode %1$s</string>
     <string name="label_student_queue_info">%1$s (%2$s)</string>
     <string name="label_admin_history_queue_info">%1$s (%2$s) • %3$s</string>
     <string name="msg_finish_current_first">Selesaikan antrean %1$s yang sedang dilayani terlebih dahulu</string>
@@ -172,7 +159,6 @@
     <string name="badge_waiting_queues_count">%1$d Antrean Menunggu</string>
 
     <!-- Label Menu Pengaturan (Admin & Mahasiswa) -->
-    <string name="btn_open_settings">Pengaturan Aplikasi</string>
     <string name="title_mhs_settings">Pengaturan Akun &amp; Notifikasi</string>
     <string name="title_admin_settings">Pengaturan Loket &amp; Panggilan Suara</string>
     <string name="section_profile_photo">Foto Profil</string>
@@ -183,10 +169,6 @@
     <string name="label_switch_vibrate">Getaran Saat Nomor Dipanggil</string>
     <string name="label_switch_sound">Suara Notifikasi Panggilan</string>
     <string name="btn_system_notif_settings">Izin Notifikasi Sistem Android</string>
-    <string name="section_about_app">Informasi Aplikasi</string>
-    <string name="btn_about_app">Tentang QueueLess (v1.0)</string>
-    <string name="about_app_title">Tentang QueueLess</string>
-    <string name="about_app_message">QueueLess v1.0\nSistem Antrean Layanan Digital Kampus\nUniversitas Malikussaleh\n\nAplikasi antrean real-time dengan tiket QR Code dinamis, notifikasi panggilan langsung, dan pengumuman suara otomatis.</string>
     <string name="btn_close">Tutup</string>
     <string name="label_switch_admin_tts">Panggilan Suara Otomatis (TTS)</string>
     <string name="hint_admin_counter_name">Nama / Nomor Loket</string>
@@ -222,16 +204,6 @@
     <string name="menu_about_app_desc">Versi aplikasi dan informasi sistem</string>
 
     <!-- Panduan Mahasiswa (Lama & Baru) -->
-    <string name="guide_mhs_title">Cara Penggunaan (Mahasiswa)</string>
-    <string name="guide_mhs_subtitle">Ikuti 4 langkah mudah berikut untuk mengambil dan memantau antrean layanan kampus:</string>
-    <string name="guide_mhs_step1_title">1. Pilih Layanan Kampus</string>
-    <string name="guide_mhs_step1_desc">Buka tab Layanan, gunakan kolom pencarian jika perlu, lalu ketuk layanan akademik yang dituju untuk melihat syarat berkas.</string>
-    <string name="guide_mhs_step2_title">2. Ambil Nomor Antrean</string>
-    <string name="guide_mhs_step2_desc">Pastikan kuota harian masih tersedia dan persyaratan berkas sudah lengkap, lalu tekan tombol Ambil Nomor Antrean.</string>
-    <string name="guide_mhs_step3_title">3. Pantau Status &amp; Tiket QR Code</string>
-    <string name="guide_mhs_step3_desc">Buka tab Antrean Saya untuk melihat sisa antrean di depan, estimasi waktu tunggu, dan kode QR tiket Anda.</string>
-    <string name="guide_mhs_step4_title">4. Menuju Loket Saat Dipanggil</string>
-    <string name="guide_mhs_step4_desc">Saat notifikasi panggilan muncul, segera menuju loket pelayanan dan tunjukkan kode QR pada layar kepada petugas.</string>
 
     <string name="guide_student_title">Panduan Penggunaan</string>
     <string name="guide_student_subtitle">Alur layanan antrean akademik untuk mahasiswa</string>
@@ -247,14 +219,6 @@
     <!-- Panduan Admin (Lama & Baru) -->
     <string name="guide_admin_title">Panduan Petugas Loket</string>
     <string name="guide_admin_subtitle">Alur pengelolaan layanan dan verifikasi tiket harian</string>
-    <string name="guide_admin_step1_title">1. Kelola Jenis Layanan</string>
-    <string name="guide_admin_step1_desc">Buka tab Kelola Layanan untuk menambah, mengubah, menutup sementara, atau menghapus layanan akademik beserta kuota hariannya.</string>
-    <string name="guide_admin_step2_title">2. Panggil Antrean Berikutnya</string>
-    <string name="guide_admin_step2_desc">Pada tab Antrean Aktif, tekan Panggil Berikutnya. Sistem otomatis mengumumkan nomor antrean lewat suara (TTS) dan mengirim notifikasi ke mahasiswa.</string>
-    <string name="guide_admin_step3_title">3. Selesaikan Layanan Loket</string>
-    <string name="guide_admin_step3_desc">Setelah berkas mahasiswa selesai diproses di loket, tekan tombol Selesai Layani agar antrean masuk ke riwayat dan siap memanggil nomor berikutnya.</string>
-    <string name="guide_admin_step4_title">4. Atur Nomor Loket &amp; Suara</string>
-    <string name="guide_admin_step4_desc">Gunakan menu Pengaturan Loket &amp; Suara untuk menyesuaikan nama loket tujuan dan kecepatan pelafalan suara pengumuman.</string>
 
     <string name="guide_admin_s1_title">Atur Jenis Layanan</string>
     <string name="guide_admin_s1_desc">Kelola daftar layanan akademik, kuota harian, dan status buka/tutup di tab Kelola Layanan.</string>
@@ -282,7 +246,6 @@
     <string name="stat_total_today">Total Antrean</string>
     <string name="stat_waiting_today">Menunggu</string>
     <string name="stat_done_today">Selesai</string>
-    <string name="btn_recall_queue">Panggil Ulang Suara</string>
 
     <!-- Filter Chip Layanan & Riwayat -->
     <string name="filter_all">Semua</string>
@@ -308,27 +271,17 @@
     <!-- Konfirmasi & Validasi Urutan Pemindai QR -->
     <string name="msg_qr_not_called_yet">Nomor %1$s belum dipanggil. Layani atau panggil antrean sesuai urutan terlebih dahulu.</string>
     <string name="dialog_qr_verify_title">Konfirmasi Verifikasi Tiket</string>
-    <string name="dialog_qr_verify_msg">Nomor Antrean: %1$s\nMahasiswa: %2$s (%3$s)\nLayanan: %4$s\n\nSelesaikan layanan untuk antrean ini?</string>
-    <string name="btn_yes_verify_finish">Verifikasi &amp; Selesai</string>
-    <string name="dialog_qr_call_title">Antrean Urutan Berikutnya</string>
-    <string name="dialog_qr_call_msg">Nomor %1$s (%2$s) berada di urutan terdepan dan belum dipanggil. Panggil ke loket sekarang?</string>
-    <string name="btn_yes_call_now">Panggil Sekarang</string>
 
     <!-- Konfirmasi Tombol Selesai Layani -->
     <string name="dialog_finish_confirm_title">Selesaikan Layanan Antrean</string>
-    <string name="dialog_finish_confirm_msg">Nomor Antrean: %1$s\nMahasiswa: %2$s (%3$s)\nLayanan: %4$s\n\nPilih metode penyelesaian layanan:</string>
-    <string name="btn_verify_qr_finish">Verifikasi QR</string>
-    <string name="btn_finish_manual">Selesai Manual</string>
     <string name="msg_qr_mismatch_serving">Tiket QR tidak sesuai dengan antrean yang sedang dipanggil (%1$s).</string>
 
     <!-- BottomSheet Modern Konfirmasi & Pemindai QR -->
     <string name="subtitle_finish_confirm">Pastikan data mahasiswa sesuai sebelum menyelesaikan layanan:</string>
-    <string name="btn_verify_qr_primary">Verifikasi Tiket QR Code</string>
     <string name="btn_finish_manual_secondary">Selesai Manual (Tanpa QR)</string>
     <string name="subtitle_scan_qr_options">Pilih metode pemindaian tiket QR Code mahasiswa</string>
     <string name="option_scan_camera_desc">Arahkan kamera langsung ke kode QR di HP mahasiswa</string>
     <string name="option_scan_gallery_desc">Pilih tangkapan layar tiket QR dari galeri perangkat</string>
-    <string name="cd_qr_icon">Ikon Kode QR</string>
     <string name="cd_camera_icon">Ikon Kamera</string>
     <string name="cd_gallery_icon">Ikon Galeri</string>
 
@@ -347,11 +300,7 @@
     <string name="menu_export_report">Ekspor Laporan Pelayanan</string>
     <string name="menu_export_report_desc">Unduh rekap antrean &amp; rata-rata waktu layanan (PDF / CSV)</string>
     <string name="dialog_export_title">Ekspor Laporan Pelayanan</string>
-    <string name="dialog_export_msg">Tanggal: %1$s\nJenis Layanan: %2$d layanan\nTotal Antrean Hari Ini: %3$d (%4$d selesai)\n\nPilih format file laporan yang ingin diunduh ke folder Download:</string>
-    <string name="btn_export_pdf">Unduh PDF</string>
-    <string name="btn_export_csv">Unduh CSV</string>
     <string name="dialog_export_success_title">Laporan Berhasil Diunduh</string>
-    <string name="dialog_export_success_msg">File laporan berhasil disimpan di folder Download dengan nama:\n%1$s</string>
     <string name="btn_open_file">Buka File</string>
     <string name="msg_no_app_open_file">Tidak ada aplikasi pembuka file di perangkat. File tersimpan di folder Download.</string>
     <string name="msg_export_failed">Gagal mengekspor laporan: %1$s</string>
@@ -380,7 +329,6 @@
     <string name="btn_serving_in_progress">Sedang Dilayani</string>
     <string name="btn_skip_queue">Lewati Antrean</string>
     <string name="btn_scan_qr_arrival">Pindai QR Hadir</string>
-    <string name="btn_scan_qr_finish">Pindai QR Selesai</string>
     <string name="dialog_skip_queue_title">Lewati Antrean Ini?</string>
     <string name="dialog_skip_queue_subtitle">Mahasiswa belum hadir di loket. Pilih tindakan untuk nomor antrean ini:</string>
     <string name="btn_skip_requeue">Kembalikan ke Giliran Berikutnya</string>

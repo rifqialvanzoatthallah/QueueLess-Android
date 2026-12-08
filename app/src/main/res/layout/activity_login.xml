@@ -6,19 +6,16 @@
     android:background="@color/background_light">
 
     <ScrollView
-        android:id="@+id/scrollLoginContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/rootLoginLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="28dp">
 
             <View
-                android:id="@+id/viewHeaderBg"
                 android:layout_width="0dp"
                 android:layout_height="275dp"
                 android:background="@drawable/bg_auth_header"
@@ -220,7 +217,6 @@
             android:textStyle="bold" />
 
         <ProgressBar
-            android:id="@+id/progressSplash"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_marginTop="36dp"

@@ -35,7 +35,6 @@
     <!-- Warna Sukses & Error -->
     <color name="success_green">#15803D</color>
     <color name="error_red">#DC2626</color>
-    <color name="error_red_bg">#FEE2E2</color>
 
     <!-- Warna Wadah Ikon Menu & Toggle -->
     <color name="icon_bg_history">#EEF2FF</color>
